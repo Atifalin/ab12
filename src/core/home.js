@@ -13,6 +13,7 @@ export const CATEGORIES = [
   { id: 'think', emoji: '🧩', title: 'Think' },
   { id: 'play', emoji: '🎉', title: 'Play' },
   { id: 'family', emoji: '💛', title: 'Family' },
+  { id: 'reader', emoji: '📚', title: 'Reader' },
 ];
 
 let allModes = [];
@@ -51,12 +52,15 @@ function catCard(c, count) {
   const b = document.createElement('button');
   b.className = 'mode-card cat-card cat-' + c.id;
   b.dataset.cat = c.id;
+  // a single-mode category adopts that mode's title + custom card art
+  const solo = catModes(c.id);
   const big = document.createElement('div');
   big.className = 'big';
-  setArt(big, c.emoji);
+  if (solo.length === 1 && solo[0].cardHtml) big.innerHTML = solo[0].cardHtml;
+  else setArt(big, c.emoji);
   const label = document.createElement('div');
   label.className = 'label';
-  label.textContent = c.title;
+  label.textContent = solo.length === 1 ? solo[0].title : c.title;
   b.append(big, label);
   b.addEventListener('click', () => {
     const ms = catModes(c.id);

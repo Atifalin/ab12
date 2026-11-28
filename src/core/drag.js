@@ -27,7 +27,7 @@ export function flyFromDrop(el, x, y, { scale = 1, ms = 280, fade = false } = {}
   if (fade) el.style.opacity = '0';
 }
 
-export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } = {}) {
+export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop, padRatio = 0.25, dropAnywhere = false, centreSnap = 0 } = {}) {
   el.style.touchAction = 'none';
   let pid = null;              // active pointer id
   let offX = 0, offY = 0;      // pointer offset from the element centre
@@ -35,7 +35,10 @@ export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } =
   let curX = 0, curY = 0;      // current centre being rendered
   let raf = 0, moveRaf = 0;
   let zone = null;
+  const zoneRects = new Map(); // zone el -> rect, cached per drag (no layout reads mid-drag)
   let savedTransition = '';
+  let elW = 0;                 // element width, measured once at pick-up
+  const trail = [];            // last pointer samples for release velocity
 
   const restCentre = () => {
     const prevT = el.style.transform;
@@ -48,14 +51,21 @@ export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } =
     el.style.transform = `translate3d(${curX - baseX}px, ${curY - baseY}px, 0)${lift ? ' scale(1.15)' : ''}`;
   };
 
+  const zoneList = () => (zones() || []).map((z) => {
+    let r = zoneRects.get(z);
+    if (!r) { r = z.getBoundingClientRect(); zoneRects.set(z, r); }
+    return { z, r };
+  });
   function hitZone(px, py) {
     let best = null, bestD = Infinity;
-    for (const z of zones() || []) {
-      const r = z.getBoundingClientRect();
-      const pad = Math.max(12, Math.min(r.width, r.height) * 0.25); // forgiving for small hands
-      if (px >= r.left - pad && px <= r.right + pad && py >= r.top - pad && py <= r.bottom + pad) {
-        const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
-        if (d < bestD) { bestD = d; best = z; }
+    for (const { z, r } of zoneList()) {
+      const pad = Math.max(12, Math.min(r.width, r.height) * padRatio); // forgiving for small hands
+      const inside = px >= r.left - pad && px <= r.right + pad && py >= r.top - pad && py <= r.bottom + pad;
+      // also accept when the element centre is near the zone centre
+      const d = Math.hypot(curX - (r.left + r.width / 2), curY - (r.top + r.height / 2));
+      if (inside || (centreSnap > 0 && d < elW * centreSnap)) {
+        const pd = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2));
+        if (pd < bestD) { bestD = pd; best = z; }
       }
     }
     return best;
@@ -97,6 +107,10 @@ export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } =
     offX = e.clientX - c.x; offY = e.clientY - c.y;
     curX = c.x; curY = c.y;
     el._rest = { x: c.x, y: c.y };
+    elW = el.getBoundingClientRect().width;
+    zoneRects.clear();
+    trail.length = 0; trail.push({ t: e.timeStamp || performance.now(), x: e.clientX, y: e.clientY });
+    el.style.willChange = 'transform';
     render(true);
     if (onPick) onPick(el);
     e.preventDefault();
@@ -105,11 +119,22 @@ export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } =
     if (e.pointerId !== pid) return;
     const px = e.clientX, py = e.clientY;
     curX = px - offX; curY = py - offY;
+    const now = e.timeStamp || performance.now();
+    trail.push({ t: now, x: px, y: py });
+    if (trail.length > 6) trail.shift();
     zone = hitZone(px, py);
     if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; if (pid !== null) render(true); });
     if (onMove) onMove(el, curX, curY, zone);
     e.preventDefault();
   }
+  function releaseVel(e) {
+    const t2 = e.timeStamp || performance.now();
+    const first = trail[0];
+    if (!first || t2 - first.t < 1) return { vx: 0, vy: 0 };
+    const dt = (t2 - first.t) / 1000;
+    return { vx: (e.clientX - first.x) / dt, vy: (e.clientY - first.y) / dt };
+  }
+
   function finish(e, cancelled) {
     if (e.pointerId !== pid) return;
     pid = null;
@@ -117,13 +142,15 @@ export function makeDraggable(el, { zones = () => [], onPick, onMove, onDrop } =
     if (!cancelled) zone = hitZone(e.clientX, e.clientY);
     const z = cancelled ? null : zone;
     zone = null;
+    zoneRects.clear();
     // hand back to the mode at the drop position (transform kept) so it can
     // animate the element onward with flyFromDrop()
     el.style.transition = savedTransition;
     el.classList.remove('dragging');
     el.style.zIndex = '';
+    el.style.willChange = '';
     render(false);
-    const accepted = z && onDrop ? onDrop(el, z) : false;
+    const accepted = !cancelled && (dropAnywhere || z) && onDrop ? onDrop(el, z, releaseVel(e)) : false;
     if (!accepted) {
       el.classList.add('dragging');
       el.style.transition = 'none';

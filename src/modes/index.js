@@ -9,6 +9,7 @@ import sortit from './sortit.js';
 import feed from './feed.js';
 import puzzle from './puzzle.js';
 import buildgo from './buildgo.js';
+import reader from './reader/index.js';
 
 // registry order = original home order; category views filter this list
-export const MODES = [learn, smash, find, spell, peekaboo, wordmonsters, animalfarm, buildgo, sortit, feed, puzzle];
+export const MODES = [learn, smash, find, spell, peekaboo, wordmonsters, animalfarm, buildgo, sortit, feed, puzzle, reader];

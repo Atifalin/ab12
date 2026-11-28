@@ -66,6 +66,7 @@ let noteIdx = 0, noteTimer = null;
 export const SFX = {
   pop: () => tone({ type: 'sine', f0: 550, f1: 1050, dur: 0.14, gain: 0.22 }),
   boing: () => tone({ type: 'triangle', f0: 750, f1: 160, dur: 0.42, gain: 0.18 }),
+  bonk: () => { tone({ type: 'square', f0: 240, f1: 70, dur: 0.12, gain: 0.2 }); tone({ type: 'sine', f0: 900, f1: 300, dur: 0.09, gain: 0.12 }); },
   chomp: () => {
     tone({ type: 'square', f0: 190, f1: 68, dur: 0.13, gain: 0.22 });
     tone({ type: 'sawtooth', f0: 320, f1: 95, dur: 0.1, gain: 0.14, delay: 0.03 });
@@ -128,6 +129,12 @@ export const SFX = {
   bubbles: () => { for (let i = 0; i < 5; i++) tone({ type: 'sine', f0: rnd(450, 1300), f1: rnd(700, 1900), dur: 0.09, gain: 0.14, delay: i * 0.07 }); },
   quack: () => { tone({ type: 'triangle', f0: 480, f1: 290, dur: 0.15, gain: 0.11 }); tone({ type: 'triangle', f0: 460, f1: 270, dur: 0.15, gain: 0.11, delay: 0.18 }); },
   ding: () => { tone({ type: 'sine', f0: 880, f1: 880, dur: 0.55, gain: 0.18 }); tone({ type: 'sine', f0: 1320, f1: 1320, dur: 0.45, gain: 0.1, delay: 0.05 }); },
+  // reader gags
+  whoosh: () => { tone({ type: 'sawtooth', f0: 90, f1: 900, dur: 0.34, gain: 0.1 }); tone({ type: 'sine', f0: 300, f1: 1400, dur: 0.3, gain: 0.12, delay: 0.04 }); },
+  splat: () => { tone({ type: 'square', f0: 240, f1: 60, dur: 0.18, gain: 0.2 }); tone({ type: 'sawtooth', f0: 140, f1: 45, dur: 0.26, gain: 0.14, delay: 0.05 }); },
+  crash: () => { tone({ type: 'sawtooth', f0: 700, f1: 90, dur: 0.4, gain: 0.2 }); tone({ type: 'square', f0: 180, f1: 55, dur: 0.34, gain: 0.16, delay: 0.04 }); tone({ type: 'triangle', f0: 1200, f1: 400, dur: 0.2, gain: 0.1, delay: 0.02 }); },
+  twinkle: () => { [1568, 1976, 2637].forEach((f, i) => tone({ type: 'sine', f0: f, f1: f, dur: 0.5, gain: 0.1, delay: i * 0.09 })); },
+  achoo: () => { tone({ type: 'sawtooth', f0: 420, f1: 900, dur: 0.16, gain: 0.16 }); tone({ type: 'square', f0: 900, f1: 140, dur: 0.3, gain: 0.18, delay: 0.14 }); },
   fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f, dur: 0.22, gain: 0.18, delay: i * 0.13 })); },
   // gentle pentatonic note — climbs the scale on consecutive letter presses
   scaleNote: () => {

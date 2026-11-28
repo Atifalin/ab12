@@ -28,29 +28,36 @@ let ttsActive = false;
 let voiceActive = false;
 let voiceToken = 0; // bumped on every new voice action — stale callbacks are ignored
 const voiceQueue = [];
-const voiceBusy = () => voiceActive;
-const bufCache = new Map(); // LRU of decoded AudioBuffers, max 30 — keyed by URL
-const inflight = new Map(); // dedupe concurrent loads
-function loadClip(url) {
-  const hit = bufCache.get(url);
-  if (hit) {
-    bufCache.delete(url);
-    bufCache.set(url, hit);
-    return Promise.resolve(hit);
-  }
-  if (inflight.has(url)) return inflight.get(url);
-  const p = fetch(url)
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then((ab) => new Promise((res, rej) => audio().decodeAudioData(ab, res, rej)))
-    .then((buf) => {
-      inflight.delete(url);
-      bufCache.set(url, buf);
-      if (bufCache.size > 30) bufCache.delete(bufCache.keys().next().value);
-      return buf;
-    })
-    .catch((e) => { inflight.delete(url); throw e; });
-  inflight.set(url, p);
-  return p;
+const voiceStateFns = new Set();
+// fired when voice starts/stops — used by the reader mode to duck its music
+export const onVoiceState = (fn) => { voiceStateFns.add(fn); return () => voiceStateFns.delete(fn); };
+const setVA = (v) => { if (voiceActive !== v) { voiceActive = v; voiceStateFns.forEach((f) => f(v)); } };
+export const voiceBusy = () => voiceActive;
+// Clips play through a media element routed into voiceGain. decodeAudioData
+// can't decode AAC/m4a in Chrome at all, so the old buffer path silently fell
+// back to TTS for every clip there. Element playback uses the media stack
+// (AAC fine), and elements route through the same WebAudio gain for volume.
+function playClip(url, onended, onerror) {
+  const el = new Audio();
+  el.preload = 'auto';
+  const node = ctx.createMediaElementSource(el);
+  node.connect(voiceGain);
+  let settled = false;
+  const done = (fn) => () => {
+    if (settled) return;
+    settled = true;
+    try { node.disconnect(); } catch (e) {}
+    fn();
+  };
+  el.onerror = done(onerror);
+  el.onended = done(onended);
+  el.src = url;
+  curSrc = {
+    onended: null,
+    stop() { try { el.pause(); } catch (e) {} try { node.disconnect(); } catch (e) {} },
+    disconnect() {},
+  };
+  el.play().catch(done(onerror));
 }
 
 // ---------- family voice packs ----------
@@ -109,14 +116,14 @@ function voiceClipUrls(key) {
 }
 
 function speakTts(text, pitch, rate, my) {
-  if (!('speechSynthesis' in window)) { if (voiceToken === my) { voiceActive = false; flushQueue(); } return; }
+  if (!('speechSynthesis' in window)) { if (voiceToken === my) { setVA(false); flushQueue(); } return; }
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
   u.pitch = pitch;
   u.rate = rate;
   u.volume = settings.volume;
   ttsActive = true;
-  u.onend = u.onerror = () => { if (voiceToken === my) { ttsActive = false; voiceActive = false; flushQueue(); } };
+  u.onend = u.onerror = () => { if (voiceToken === my) { ttsActive = false; setVA(false); flushQueue(); } };
   speechSynthesis.speak(u);
 }
 function flushQueue() {
@@ -125,25 +132,15 @@ function flushQueue() {
 }
 function startVoice({ text, clip, urls, pitch, rate }) {
   const my = ++voiceToken;
-  voiceActive = true;
+  setVA(true);
   if (clip && !urls) urls = voiceClipUrls(clip);
   if (urls && urls.length) {
-    const tryPlay = (i) => loadClip(urls[i]).then((buf) => {
+    const tryPlay = (i) => {
       if (voiceToken !== my) return;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(voiceGain);
-      src.onended = () => {
-        src.disconnect();
-        if (voiceToken === my) { curSrc = null; voiceActive = false; flushQueue(); }
-      };
-      curSrc = src;
-      src.start();
-    }).catch(() => {
-      if (voiceToken !== my) return;
-      if (i + 1 < urls.length) tryPlay(i + 1);
-      else speakTts(text, pitch, rate, my);
-    });
+      playClip(urls[i],
+        () => { if (voiceToken === my) { curSrc = null; setVA(false); flushQueue(); } },
+        () => { if (voiceToken !== my) return; if (i + 1 < urls.length) tryPlay(i + 1); else speakTts(text, pitch, rate, my); });
+    };
     tryPlay(0);
   } else {
     speakTts(text, pitch, rate, my);
@@ -182,7 +179,7 @@ export function stopVoice() {
   }
   if (ttsActive && 'speechSynthesis' in window) speechSynthesis.cancel();
   ttsActive = false;
-  voiceActive = false;
+  setVA(false);
 }
 export function stopAllAudio() {
   stopSfx();

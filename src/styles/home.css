@@ -50,7 +50,9 @@ body.theme-forest #home { background: linear-gradient(180deg, #57cc8a, #a8ecbe 5
 }
 
 .home-view { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
-.menu { display: flex; gap: 5vmin; z-index: 1; flex-wrap: wrap; justify-content: center; }
+/* 5 cards: cap the flex row at 3 per line so the grid reads 3+2 centred */
+.menu { display: flex; gap: 5vmin; z-index: 1; flex-wrap: wrap; justify-content: center; max-width: calc(28vmin * 3 + 5vmin * 2); }
+.home-view.flat .menu, .home-view.cat-open .menu { max-width: none; }
 .mode-card {
   font: inherit; font-weight: 700; border: .6vmin solid rgba(255,255,255,.88); cursor: pointer; position: relative; overflow: hidden;
   width: 28vmin; height: 28vmin; border-radius: 7vmin; color: #fff;
@@ -62,6 +64,8 @@ body.theme-forest #home { background: linear-gradient(180deg, #57cc8a, #a8ecbe 5
 .mode-card:nth-child(2) { animation-delay: .12s; }
 .mode-card:nth-child(3) { animation-delay: .24s; }
 .mode-card:nth-child(4) { animation-delay: .36s; }
+.mode-card:nth-child(5) { animation-delay: .48s; }
+.mode-card:nth-child(5)::after { animation-delay: 5.8s; }
 @keyframes cardIn { from { transform: translateY(6vmin) scale(.6); opacity: 0; } }
 .mode-card::after {
   content: ''; position: absolute; inset: 0;
@@ -86,6 +90,8 @@ body.theme-forest #home { background: linear-gradient(180deg, #57cc8a, #a8ecbe 5
 .mode-card.feed { background: linear-gradient(160deg, #da77f2, #be4bdb 60%, #9c36b5); }
 .mode-card.puzzle { background: linear-gradient(160deg, #63e6be, #12b886 60%, #099268); }
 .mode-card.buildgo { background: linear-gradient(160deg, #ff8787, #fa5252 60%, #c92a2a); }
+.mode-card.reader, .cat-card.cat-reader { background: linear-gradient(160deg, #74c0fc, #4dabf7 45%, #7048e8); }
+.cat-card.cat-reader .big { flex-direction: column; width: 88%; height: 80%; }
 .cat-card.cat-think { background: linear-gradient(160deg, #7ee8a6, #20c997 60%, #0ca678); }
 .cat-card.cat-family { background: linear-gradient(160deg, #ffb3d9, #ff77b9 60%, #e6499b); }
 .mode-card .big { font-size: 7vmin; line-height: 1; text-shadow: 0 .5vmin 0 rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center; }

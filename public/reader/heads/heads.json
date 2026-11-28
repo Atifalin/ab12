@@ -1,0 +1,52 @@
+[
+ {
+  "id": "ezdan",
+  "name": "Ezdan",
+  "file": "ezdan.webp",
+  "neck": [
+   0.352,
+   0.963
+  ],
+  "scale": 1
+ },
+ {
+  "id": "zohaan",
+  "name": "Zohaan",
+  "file": "zohaan.webp",
+  "neck": [
+   0.498,
+   0.947
+  ],
+  "scale": 1
+ },
+ {
+  "id": "ahad",
+  "name": "Ahad",
+  "file": "ahad.webp",
+  "neck": [
+   0.334,
+   0.951
+  ],
+  "scale": 1
+ },
+ {
+  "id": "ayat",
+  "name": "Ayat",
+  "file": "ayat.webp",
+  "neck": [
+   0.639,
+   0.952
+  ],
+  "scale": 1
+ },
+ {
+  "id": "ayzal",
+  "name": "Ayzal",
+  "file": "ayzal.webp",
+  "neck": [
+   0.644,
+   0.954
+  ],
+  "scale": 1
+ }
+]

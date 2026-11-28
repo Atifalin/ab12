@@ -1,0 +1,29 @@
+{
+ "tracks": [
+  {
+   "id": "carefree",
+   "title": "Carefree",
+   "file": "carefree.m4a",
+   "use": "menu",
+   "builtin": true,
+   "credit": "Kevin MacLeod (incompetech.com), CC BY 4.0"
+  },
+  {
+   "id": "monkeys",
+   "title": "Monkeys Spinning Monkeys",
+   "file": "monkeys.m4a",
+   "use": "play",
+   "builtin": true,
+   "credit": "Kevin MacLeod (incompetech.com), CC BY 4.0"
+  },
+  {
+   "id": "fluffing",
+   "title": "Fluffing a Duck",
+   "file": "fluffing.m4a",
+   "use": "play",
+   "builtin": true,
+   "credit": "Kevin MacLeod (incompetech.com), CC BY 4.0"
+  }
+ ],
+ "packs": {}
+}

@@ -23,6 +23,7 @@ import binascii
 import json
 import re
 import secrets
+import shutil
 import struct
 import subprocess
 import sys
@@ -37,6 +38,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import reader_keys  # noqa: E402 — shared reader clip-key rules
 CLIPS_TXT = ROOT / "tools" / "clips.txt"
 PUBLIC_DIR = ROOT / "public"
 VOICES_DIR = PUBLIC_DIR / "audio" / "voices"
@@ -417,6 +420,276 @@ def afconvert_m4a(src, dst):
     return proc.returncode == 0 and Path(dst).exists() and Path(dst).stat().st_size > 0
 
 
+MUSIC_DIR = ROOT / "public" / "reader" / "music"
+MUSIC_JSON = MUSIC_DIR / "music.json"
+MUSIC_BODY = 60 * 1024 * 1024  # music uploads may be big
+MUSIC_EXT = {".mp3", ".m4a", ".mp4", ".aac", ".wav", ".aiff", ".aif", ".flac",
+             ".ogg", ".mov"}
+MUSIC_FILE_RE = re.compile(r"^[a-z0-9-]+~[0-9a-f]{6}\.m4a$")
+
+# ---------- reader kid heads (Studio-replaceable, cartoon fallback client-side) ----------
+HEADS_DIR = ROOT / "public" / "reader" / "heads"
+HEADS_JSON = HEADS_DIR / "heads.json"
+HEAD_BODY = 16 * 1024 * 1024
+HEAD_EXT = {".png", ".jpg", ".jpeg", ".heic", ".webp"}
+HEAD_IDS = ("ezdan", "zohaan", "ahad", "ayat", "ayzal")
+HEAD_CUSTOM_RE = re.compile(r"^[a-z0-9-]+-custom~[0-9a-f]{6}\.png$")
+DEFAULT_HEADS = [
+    {"id": "ezdan", "name": "Ezdan", "file": "ezdan.webp", "neck": [0.352, 0.963], "scale": 1},
+    {"id": "zohaan", "name": "Zohaan", "file": "zohaan.webp", "neck": [0.498, 0.947], "scale": 1},
+    {"id": "ahad", "name": "Ahad", "file": "ahad.webp", "neck": [0.334, 0.951], "scale": 1},
+    {"id": "ayat", "name": "Ayat", "file": "ayat.webp", "neck": [0.639, 0.952], "scale": 1},
+    {"id": "ayzal", "name": "Ayzal", "file": "ayzal.webp", "neck": [0.644, 0.954], "scale": 1},
+]
+
+
+def _norm_head(h, fallback):
+    if not isinstance(h, dict) or h.get("id") not in HEAD_IDS:
+        return dict(fallback)
+    out = dict(fallback)
+    out["id"] = h["id"]
+    if isinstance(h.get("name"), str) and h["name"].strip():
+        out["name"] = h["name"].strip()[:30]
+    f = h.get("file")
+    if f is None or (isinstance(f, str) and re.fullmatch(r"[a-z0-9-]+(?:~[0-9a-f]{6})?\.(?:webp|png)", f)):
+        out["file"] = f
+    neck = h.get("neck")
+    if isinstance(neck, list) and len(neck) == 2:
+        try:
+            xy = [float(neck[0]), float(neck[1])]
+            if all(0 <= n <= 1 for n in xy):
+                out["neck"] = xy
+        except (TypeError, ValueError):
+            pass
+    try:
+        sc = float(h.get("scale", 1))
+        if 0.5 <= sc <= 1.8:
+            out["scale"] = sc
+    except (TypeError, ValueError):
+        pass
+    return out
+
+
+def load_heads():
+    try:
+        raw = json.loads(HEADS_JSON.read_text())
+        if not isinstance(raw, list):
+            raise ValueError
+    except Exception:
+        raw = []
+    out = []
+    for d in DEFAULT_HEADS:
+        h = next((x for x in raw if isinstance(x, dict) and x.get("id") == d["id"]), None)
+        out.append(_norm_head(h, d))
+    return out
+
+
+def write_heads(heads):
+    HEADS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = HEADS_DIR / ".heads.json.tmp"
+    tmp.write_text(json.dumps(heads, indent=1, ensure_ascii=False) + "\n")
+    tmp.replace(HEADS_JSON)
+    return heads
+
+
+def heads_state():
+    return {"heads": load_heads()}
+
+
+def _png_chunks(data):
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("not png")
+    pos = 8
+    while pos + 8 <= len(data):
+        ln = struct.unpack(">I", data[pos:pos + 4])[0]
+        typ = data[pos + 4:pos + 8]
+        yield typ, data[pos + 8:pos + 8 + ln]
+        pos += 12 + ln
+
+
+def read_png_rgba(path):
+    """Minimal non-interlaced 8-bit PNG decoder (RGB/RGBA/gray) -> w,h,rgba bytes."""
+    import zlib
+    data = Path(path).read_bytes()
+    ihdr = idat = None
+    for typ, chunk in _png_chunks(data):
+        if typ == b"IHDR":
+            ihdr = chunk
+        elif typ == b"IDAT":
+            idat = (idat or b"") + chunk
+        elif typ == b"IEND":
+            break
+    if not ihdr or not idat:
+        raise ValueError("bad png")
+    w, h, depth, ctype, comp, filt, inter = struct.unpack(">IIBBBBB", ihdr)
+    if depth != 8 or comp or filt or inter or ctype not in (0, 2, 6):
+        raise ValueError("unsupported png")
+    chans = {0: 1, 2: 3, 6: 4}[ctype]
+    stride = w * chans
+    raw = zlib.decompress(idat)
+    rows, prev = [], bytearray(stride)
+    pos = 0
+    for _y in range(h):
+        ft = raw[pos]; pos += 1
+        row = bytearray(raw[pos:pos + stride]); pos += stride
+        for i in range(stride):
+            left = row[i - chans] if i >= chans else 0
+            up = prev[i]
+            ul = prev[i - chans] if i >= chans else 0
+            if ft == 1:
+                row[i] = (row[i] + left) & 255
+            elif ft == 2:
+                row[i] = (row[i] + up) & 255
+            elif ft == 3:
+                row[i] = (row[i] + ((left + up) // 2)) & 255
+            elif ft == 4:
+                p = left + up - ul
+                pa, pb, pc = abs(p - left), abs(p - up), abs(p - ul)
+                pr = left if pa <= pb and pa <= pc else (up if pb <= pc else ul)
+                row[i] = (row[i] + pr) & 255
+            elif ft != 0:
+                raise ValueError("bad png filter")
+        rows.append(row)
+        prev = row
+    rgba = bytearray(w * h * 4)
+    for y, row in enumerate(rows):
+        for x in range(w):
+            si, di = x * chans, (y * w + x) * 4
+            if ctype == 0:
+                r = g = b = row[si]; a = 255
+            elif ctype == 2:
+                r, g, b = row[si:si + 3]; a = 255
+            else:
+                r, g, b, a = row[si:si + 4]
+            rgba[di:di + 4] = bytes((r, g, b, a))
+    return w, h, bytes(rgba)
+
+
+def write_png_rgba(path, w, h, rgba):
+    import zlib
+    def chunk(typ, payload):
+        return struct.pack(">I", len(payload)) + typ + payload + struct.pack(">I", binascii.crc32(typ + payload) & 0xffffffff)
+    rows = b"".join(b"\x00" + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
+    Path(path).write_bytes(data)
+
+
+def trim_png_edges(src, dst):
+    """Trim uniform transparent/near-white edge borders; preserve all interior pixels."""
+    w, h, px = read_png_rgba(src)
+    def inside(x, y):
+        i = (y * w + x) * 4
+        r, g, b, a = px[i:i + 4]
+        return a > 12 and not (r > 245 and g > 245 and b > 245)
+    xs, ys = [], []
+    # scanning the full bitmap is fine at these sizes; heads are small after sips -Z
+    for y in range(h):
+        for x in range(w):
+            if inside(x, y):
+                xs.append(x); ys.append(y)
+    if not xs:
+        shutil.copyfile(src, dst)
+        return False
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    pad = 2
+    x0 = max(0, x0 - pad); y0 = max(0, y0 - pad)
+    x1 = min(w - 1, x1 + pad); y1 = min(h - 1, y1 + pad)
+    nw, nh = x1 - x0 + 1, y1 - y0 + 1
+    if nw == w and nh == h:
+        shutil.copyfile(src, dst)
+        return False
+    out = bytearray(nw * nh * 4)
+    for y in range(nh):
+        so = ((y0 + y) * w + x0) * 4
+        do = y * nw * 4
+        out[do:do + nw * 4] = px[so:so + nw * 4]
+    write_png_rgba(dst, nw, nh, bytes(out))
+    return True
+
+
+def save_head_image(kid, raw, ext):
+    """Decode uploaded png/jpg/jpeg/heic/webp -> trimmed PNG named <id>-custom~hex.png."""
+    HEADS_DIR.mkdir(parents=True, exist_ok=True)
+    fname = f"{kid}-custom~{secrets.token_hex(3)}.png"
+    out = HEADS_DIR / fname
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / ("in" + ext)
+        png = Path(td) / "conv.png"
+        trimmed = Path(td) / "trimmed.png"
+        src.write_bytes(raw)
+        proc = subprocess.run(
+            ["sips", "-s", "format", "png", "-Z", "720", str(src), "--out", str(png)],
+            capture_output=True, timeout=60)
+        if (proc.returncode != 0 or not png.exists() or png.stat().st_size == 0) and shutil.which("ffmpeg"):
+            proc = subprocess.run(
+                ["ffmpeg", "-y", "-i", str(src), "-frames:v", "1", "-vf", "scale='min(720,iw)':-1", str(png)],
+                capture_output=True, timeout=60)
+        if not png.exists() or png.stat().st_size == 0:
+            return None
+        try:
+            trim_png_edges(png, trimmed)
+        except Exception:
+            shutil.copyfile(png, trimmed)
+        out.write_bytes(trimmed.read_bytes())
+    return out.name
+
+
+def delete_custom_head_file(fname):
+    if not fname or not HEAD_CUSTOM_RE.match(fname):
+        return
+    p = (HEADS_DIR / fname).resolve()
+    if p.parent == HEADS_DIR.resolve() and p.exists():
+        p.unlink()
+
+
+def load_music():
+    try:
+        m = json.loads(MUSIC_JSON.read_text())
+        if not isinstance(m.get("tracks"), list):
+            raise ValueError
+        if not isinstance(m.get("packs"), dict):
+            m["packs"] = {}
+        return m
+    except Exception:
+        return {"tracks": [], "packs": {}}
+
+
+def write_music(m):
+    MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+    MUSIC_JSON.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n")
+    return m
+
+
+def music_duration(fname):
+    try:
+        p = subprocess.run(
+            ["afinfo", str(MUSIC_DIR / fname)], capture_output=True, text=True,
+            timeout=10)
+        mt = re.search(r"estimated duration:\s*([\d.]+)", p.stdout)
+        return round(float(mt.group(1)), 1) if mt else None
+    except Exception:
+        return None
+
+
+def music_state():
+    m = load_music()
+    for t in m["tracks"]:
+        t["duration"] = music_duration(t.get("file", "")) if t.get("file") else None
+    return m
+
+
+def ffmpeg_m4a(src, dst):
+    """Fallback converter for containers afconvert can't read (ogg/flac/video)."""
+    if shutil.which("ffmpeg") is None:
+        return False
+    proc = subprocess.run(
+        ["ffmpeg", "-y", "-i", str(src), "-vn", "-ac", "2", "-ar", "44100",
+         "-c:a", "aac", "-b:a", "96k", str(dst)],
+        capture_output=True, timeout=120)
+    return proc.returncode == 0 and Path(dst).exists() and Path(dst).stat().st_size > 0
+
+
 def gen_tara(mid, name):
     """(Re)generate tara_<line>.m4a fallbacks for name/peekaboo/where."""
     adir = FAMILY_AUDIO / mid
@@ -665,6 +938,14 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(200, puzzles_state())
         elif path == "/api/recipes":
             self._json(200, recipes_state())
+        elif path == "/api/reader":
+            self._json(200, {"packs": reader_keys.reader_packs(),
+                             "letters": reader_keys.letter_clips(),
+                             "manifest": build_manifest()})
+        elif path == "/api/reader/heads":
+            self._json(200, heads_state())
+        elif path == "/api/reader/music":
+            self._json(200, music_state())
         elif path in ("/rec", "/recorder", "/recorder.html"):
             self.send_response(302)
             self.send_header("Location", "/studio")
@@ -719,6 +1000,72 @@ class Handler(SimpleHTTPRequestHandler):
                     return
                 (vdir / take).write_bytes(dst.read_bytes())
             self._json(200, {"file": take, "manifest": write_manifest()})
+            return
+        mh = re.fullmatch(r"/api/reader/heads/(ezdan|zohaan|ahad|ayat|ayzal)", path)
+        if mh:
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            kid = mh.group(1)
+            q = self._qs()
+            name = q.get("name", "head.png")
+            if name != Path(name).name or len(name) > 120:
+                self._json(400, {"error": "bad filename"})
+                return
+            ext = Path(name).suffix.lower()
+            if ext not in HEAD_EXT:
+                self._json(400, {"error": "use png, jpg, jpeg, heic or webp"})
+                return
+            blob = self._raw_body(HEAD_BODY)
+            if blob is None:
+                self._json(413, {"error": "bad size (max 16 MB)"})
+                return
+            fname = save_head_image(kid, blob, ext)
+            if not fname:
+                self._json(422, {"error": "could not decode image"})
+                return
+            heads = load_heads()
+            h = next(x for x in heads if x["id"] == kid)
+            old = h.get("file")
+            h["file"] = fname
+            write_heads(heads)
+            if old != fname:
+                delete_custom_head_file(old)
+            self._json(200, {"file": fname, **heads_state()})
+            return
+        if path == "/api/reader/music":
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            q = self._qs()
+            name = q.get("name", "")
+            stem = Path(name).stem or "track"
+            ext = Path(name).suffix.lower()
+            if ".." in name or "/" in name or "\\" in name \
+                    or not self._valid_name(name) or ext not in MUSIC_EXT:
+                self._json(400, {"error": "bad filename"})
+                return
+            blob = self._raw_body(MUSIC_BODY)
+            if blob is None:
+                self._json(413, {"error": "bad size (max 60 MB)"})
+                return
+            tslug = slugify(stem) or "track"
+            fname = f"{tslug}~{secrets.token_hex(3)}.m4a"
+            with tempfile.TemporaryDirectory() as td:
+                src = Path(td) / ("in" + ext)
+                dst = Path(td) / fname
+                src.write_bytes(blob)
+                if not afconvert_m4a(src, dst) and not ffmpeg_m4a(src, dst):
+                    self._json(422, {"error": "could not decode audio"})
+                    return
+                (MUSIC_DIR / fname).write_bytes(dst.read_bytes())
+            m = load_music()
+            tid = tslug + "-" + fname.split("~")[1].split(".")[0]
+            m["tracks"].append({"id": tid, "title": stem.strip() or tslug,
+                                "file": fname, "use": "off",
+                                "builtin": False, "credit": ""})
+            write_music(m)
+            self._json(200, {"id": tid, "music": music_state()})
             return
         if path == "/api/packs":
             j = self._body_json()
@@ -1006,6 +1353,87 @@ class Handler(SimpleHTTPRequestHandler):
                 gen_tara(mid, data["name"])
             self._json(200, {"member": member, **family_state()})
             return
+        mh = re.fullmatch(r"/api/reader/heads/(ezdan|zohaan|ahad|ayat|ayzal)", path)
+        if mh:
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            j = self._body_json()
+            if j is None or any(k not in ("neck", "scale") for k in j):
+                self._json(400, {"error": "bad json"})
+                return
+            heads = load_heads()
+            h = next(x for x in heads if x["id"] == mh.group(1))
+            if "neck" in j:
+                neck = j["neck"]
+                try:
+                    xy = [float(neck[0]), float(neck[1])]
+                except (TypeError, ValueError, IndexError):
+                    self._json(400, {"error": "neck must be [xFrac,yFrac]"})
+                    return
+                if len(neck) != 2 or not all(0 <= n <= 1 for n in xy):
+                    self._json(400, {"error": "neck must be fractions 0..1"})
+                    return
+                h["neck"] = [round(xy[0], 4), round(xy[1], 4)]
+            if "scale" in j:
+                try:
+                    sc = float(j["scale"])
+                except (TypeError, ValueError):
+                    self._json(400, {"error": "bad scale"})
+                    return
+                if not 0.5 <= sc <= 1.8:
+                    self._json(400, {"error": "scale must be 0.5..1.8"})
+                    return
+                h["scale"] = round(sc, 3)
+            write_heads(heads)
+            self._json(200, heads_state())
+            return
+        if path == "/api/reader/music":
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            j = self._body_json()
+            if j is None:
+                self._json(400, {"error": "bad json"})
+                return
+            m = load_music()
+            if "pack" in j:  # pack track assignment: {"pack": id, "trackIds": [...]}
+                pid = j.get("pack")
+                ids = j.get("trackIds")
+                if not re.fullmatch(r"[a-z0-9-]{1,20}", str(pid)) \
+                        or not isinstance(ids, list) \
+                        or not all(isinstance(i, str) and len(i) <= 40
+                                   and "/" not in i for i in ids):
+                    self._json(400, {"error": "bad assignment"})
+                    return
+                known = {t["id"] for t in m["tracks"]}
+                kept = [i for i in ids if i in known]
+                if kept:
+                    m["packs"][pid] = kept
+                else:
+                    m["packs"].pop(pid, None)
+                write_music(m)
+                self._json(200, {"music": music_state()})
+                return
+            tid = j.get("id")
+            tr = next((t for t in m["tracks"] if t.get("id") == tid), None)
+            if tr is None:
+                self._json(404, {"error": "unknown track"})
+                return
+            if "title" in j:
+                title = str(j["title"]).strip()[:80]
+                if not title or "/" in title or "\\" in title:
+                    self._json(400, {"error": "bad title"})
+                    return
+                tr["title"] = title
+            if "use" in j:
+                if j["use"] not in ("menu", "play", "off"):
+                    self._json(400, {"error": "bad use"})
+                    return
+                tr["use"] = j["use"]
+            write_music(m)
+            self._json(200, {"music": music_state()})
+            return
         self._json(404, {"error": "not found"})
 
     def do_DELETE(self):
@@ -1023,6 +1451,47 @@ class Handler(SimpleHTTPRequestHandler):
             (vdir / "pack.json").unlink()
             vdir.rmdir()
             self._json(200, {"deleted": slug, "manifest": write_manifest()})
+            return
+        mh = re.fullmatch(r"/api/reader/heads/(ezdan|zohaan|ahad|ayat|ayzal)", path)
+        if mh:
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            heads = load_heads()
+            h = next(x for x in heads if x["id"] == mh.group(1))
+            old = h.get("file")
+            h["file"] = None
+            write_heads(heads)
+            delete_custom_head_file(old)
+            self._json(200, {"removed": mh.group(1), **heads_state()})
+            return
+        if path == "/api/reader/music":
+            if not csrf_ok(self):
+                self._json(403, {"error": "forbidden"})
+                return
+            q = self._qs()
+            tid = q.get("id", "")
+            if "/" in tid or "\\" in tid or len(tid) > 40:
+                self._json(400, {"error": "bad id"})
+                return
+            m = load_music()
+            tr = next((t for t in m["tracks"] if t.get("id") == tid), None)
+            if tr is None:
+                self._json(404, {"error": "unknown track"})
+                return
+            if tr.get("builtin"):
+                self._json(409, {"error": "built-in tracks can only be switched off"})
+                return
+            m["tracks"] = [t for t in m["tracks"] if t.get("id") != tid]
+            for pid in list(m["packs"]):
+                m["packs"][pid] = [i for i in m["packs"][pid] if i != tid]
+            write_music(m)
+            f = tr.get("file", "")
+            fp = (MUSIC_DIR / f).resolve()
+            if fp.parent == MUSIC_DIR.resolve() and fp.exists() \
+                    and MUSIC_FILE_RE.match(fp.name):
+                fp.unlink()
+            self._json(200, {"deleted": tid, "music": music_state()})
             return
         if path == "/api/take":
             q = self._qs()
@@ -1146,7 +1615,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 # ---------- publish (push to live) ----------
-PUBLISH_PATHS = ["public/audio/voices", "public/family", "public/pics", "public/puzzles", "public/recipes"]
+PUBLISH_PATHS = ["public/audio/voices", "public/family", "public/pics", "public/puzzles", "public/recipes", "public/reader/music", "public/reader/heads"]
 PUB_STEPS = ["Check changes", "Save (commit)", "Sync", "Upload (push)",
              "Build", "Go live", "Done"]
 DRYRUN = os.environ.get("STUDIO_PUBLISH_DRYRUN") == "1"
@@ -1166,7 +1635,7 @@ def pub_pending():
     """List changed files under the publish paths and count them by kind."""
     out = subprocess.run(["git", "status", "--porcelain", "-uall", "--"] + PUBLISH_PATHS,
                          cwd=ROOT, capture_output=True, text=True)
-    files, voices, family, pics, puzzles, recipes = [], 0, 0, 0, 0, 0
+    files, voices, family, pics, puzzles, recipes, music, heads = [], 0, 0, 0, 0, 0, 0, 0
     for line in out.stdout.splitlines():
         if not line.strip():
             continue
@@ -1182,8 +1651,12 @@ def pub_pending():
             puzzles += 1
         elif "/recipes/" in f or f.startswith("recipes/"):
             recipes += 1
+        elif "/reader/music/" in f or f.startswith("reader/music/"):
+            music += 1
+        elif "/reader/heads/" in f or f.startswith("reader/heads/"):
+            heads += 1
     return {"files": files, "voices": voices, "family": family, "pics": pics,
-            "puzzles": puzzles, "recipes": recipes}
+            "puzzles": puzzles, "recipes": recipes, "music": music, "heads": heads}
 
 
 def pub_run(cmd, step_i, check=True, env=None):

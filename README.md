@@ -7,6 +7,7 @@ A toddler keyboard toy: Vite + vanilla ES-module JS (emoji art, Web Speech + Web
 - **Smash** — any key (or any tap) pops a random cartoon face / fruit / veggie / animal / vehicle with a silly synthesized sound and confetti.
 - **Find it!** — the app asks "Find B!" and shows 3–6 letter bubbles (more choices, then digits, as they score). Right answers earn ⭐s, wrong ones get a gentle "Try again!" and a hint.
 - **Spell it!** — hollow letters show a word ("A to Z" = Apple…Zebra, "1 to 10" = One…Ten); type each letter to fill it in. Wrong letters wobble, repeated misses highlight the right pad key, and finishing a word recites the spelling. Progress is saved per track.
+- **Word Fun Reader** — silly story packs: the kids stampede through and scatter a word's letters; drag them back to hear the phonic sounds, rebuild a sentence, then watch a short animated skit with the family crew acting it out. Packs unlock one by one; progress is saved locally.
 
 **Phone / iPad** — touch devices get a big colorful button pad (0-9, A-Z) instead of relying on the keyboard; Smash mode = tap anywhere. Add to Home Screen for fullscreen.
 
@@ -68,6 +69,22 @@ clicking it commits only `public/audio/voices` + `public/family`, rebases on
 site until it matches — with a stepper, logs, and elapsed timer. The manifest
 files (`manifest.json`, `family.json`) are only rewritten when their content
 actually changes, so idle Studio restarts no longer create spurious diffs.
+
+The **📖 Word Fun Reader** page in Studio lists every reader word and sentence
+(`rw_`/`rs_`/`rx_` clips) grouped by pack, plus a **🔤 Letter voices** chip for
+the 26 `rl_<a-z>` letter babbles — pick a voice pack, click a line, record, and
+it auto-advances to the next unrecorded line. Takes land in the same voice
+packs the rest of the game uses, so 🚀 Push to live ships them too.
+
+The **🎵 Music** section on the same page manages the reader's background
+tracks: drop in MP3, M4A, MP4, WAV, AAC, AIFF, FLAC, OGG or MOV (any file with
+an audio track — it's converted to AAC automatically), label each track Menu /
+Game / Off, and assign tracks to individual packs. Files live in
+`public/reader/music/` alongside `music.json`, and publish with 🚀 Push to live.
+
+Music credit: "Monkeys Spinning Monkeys", "Fluffing a Duck", "Carefree" by
+Kevin MacLeod (incompetech.com), licensed under CC BY 4.0. Reader sound
+effects are CC0.
 
 ## Deployment (CI/CD)
 

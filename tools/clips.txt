@@ -678,3 +678,447 @@ find_intro	Let's play find it!
 find_ten	You found ten! Amazing!
 try_again	Try again!
 voice_on	Voice on!
+rw_apple	apple!
+rs_abc_apple	The apple goes crunch in my tummy!
+rx_crunch	crunch!
+rx_tummy	tummy!
+rw_banana	banana!
+rs_abc_banana	The banana made me slip! Whee!
+rx_slip	slip!
+rx_whee	Whee!
+rw_corn	corn!
+rs_abc_corn	My corn went pop into popcorn!
+rx_pop	pop!
+rx_popcorn	popcorn!
+rw_dog	dog!
+rs_abc_dog	The dog is chasing his own tail!
+rx_chasing	chasing!
+rx_tail	tail!
+rw_egg	egg!
+rs_abc_egg	The egg is dancing on my head!
+rx_dancing	dancing!
+rx_head	head!
+rw_fish	fish!
+rs_abc_fish	The fish made a giant splash!
+rx_splash	splash!
+rw_goat	goat!
+rs_abc_goat	The goat ate my homework! Baaa!
+rx_homework	homework!
+rx_baaa	Baaa!
+rw_hat	hat!
+rs_abc_hat	That silly hat landed on the cat!
+rw_silly	silly!
+rw_cat	cat!
+rw_igloo	igloo!
+rs_abc_igloo	Brrr! My igloo is super cold!
+rx_super	super!
+rx_cold	cold!
+rw_juice	juice!
+rs_abc_juice	Slurp! My juice is all gone!
+rx_all	all!
+rx_gone	gone!
+rw_kite	kite!
+rs_abc_kite	The kite lifted me into the sky!
+rx_lifted	lifted!
+rx_sky	sky!
+rw_lion	lion!
+rs_abc_lion	A lion with a tiny squeaky roar!
+rx_tiny	tiny!
+rx_roar	roar!
+rw_moon	moon!
+rs_abc_moon	The moon followed me home!
+rx_followed	followed!
+rx_home	home!
+rw_nest	nest!
+rs_abc_nest	The nest has three hungry birds!
+rx_three	three!
+rx_birds	birds!
+rw_orange	orange!
+rs_abc_orange	Watch me juggle the orange... oops!
+rx_juggle	juggle!
+rx_oops	oops!
+rw_pizza	pizza!
+rs_abc_pizza	The pizza does a cheesy wiggle!
+rx_cheesy	cheesy!
+rx_wiggle	wiggle!
+rw_queen	queen!
+rs_abc_queen	The queen put her crown on the frog!
+rx_crown	crown!
+rw_frog	frog!
+rw_rocket	rocket!
+rs_abc_rocket	The rocket took my sock to the moon!
+rx_sock	sock!
+rw_sun	sun!
+rs_abc_sun	The sun looks cool in big sunglasses!
+rw_cool	cool!
+rx_sunglasses	sunglasses!
+rw_train	train!
+rs_abc_train	The train says choo choo toot!
+rx_choo	choo!
+rx_toot	toot!
+rw_umbrella	umbrella!
+rs_abc_umbrella	My umbrella kept the rain off my cake!
+rx_rain	rain!
+rx_cake	cake!
+rw_van	van!
+rs_abc_van	The van goes beep beep vroom!
+rx_beep	beep!
+rx_vroom	vroom!
+rw_whale	whale!
+rs_abc_whale	The whale made the biggest splash ever!
+rx_biggest	biggest!
+rx_ever	ever!
+rw_xylophone	xylophone!
+rs_abc_xylophone	The xylophone plays a ding dong song!
+rx_ding	ding!
+rx_song	song!
+rw_yogurt	yogurt!
+rs_abc_yogurt	Yum! The yogurt is on my nose!
+rx_nose	nose!
+rw_zebra	zebra!
+rs_abc_zebra	The zebra runs faster than my bike!
+rx_faster	faster!
+rw_bike	bike!
+rw_allah	Allah!
+rs_islam_allah	Allah made the sun, the moon and me!
+rx_me	me!
+rw_bismillah	Bis-mil-lah!
+rs_islam_bismillah	We say Bis-mil-lah before we eat!
+rx_eat	eat!
+rw_salam	Sa-laam!
+rs_islam_salam	Sa-laam! Peace be upon you!
+rx_you	you!
+rw_alhamdulillah	Al-ham-doo-lil-lah!
+rs_islam_alhamdulillah	Al-ham-doo-lil-lah! Thank you Al-lah for my food!
+rx_food	food!
+rw_masjid	Mas-jid!
+rs_islam_masjid	We pray together at the mas-jid!
+rx_pray	pray!
+rw_quran	Kur-aan!
+rs_islam_quran	The Kur-aan is our special book!
+rx_book	book!
+rw_dua	Doo-ah!
+rs_islam_dua	I raise my hands and make doo-ah!
+rx_hands	hands!
+rw_wudu	Wu-doo!
+rs_islam_wudu	Splash, splash! Wu-doo makes me clean!
+rx_clean	clean!
+rw_salah	Sa-lah!
+rs_islam_salah	We pray sa-lah five times a day!
+rx_five	five!
+rw_ramadan	Ra-ma-dahn!
+rs_islam_ramadan	In Ra-ma-dahn we fast and share!
+rx_share	share!
+rw_eid	Eed!
+rs_islam_eid	Eed Mubarak! Hugs and sweets for everyone!
+rx_sweets	sweets!
+rw_sadaqah	Sa-da-kah!
+rs_islam_sadaqah	Sharing my toys is sa-da-kah!
+rx_toys	toys!
+rw_jannah	Jan-nah!
+rs_islam_jannah	Jan-nah is a beautiful garden!
+rx_garden	garden!
+rw_inshaallah	In-sha-Allah!
+rs_islam_inshaallah	We will go to the park tomorrow, In-sha-Allah!
+rx_park	park!
+rw_mashaallah	Ma-sha-Allah!
+rs_islam_mashaallah	Ma-sha-Allah! What a beautiful flower!
+rx_flower	flower!
+rw_ameen	Ah-meen!
+rs_islam_ameen	After doo-ah we all say Ah-meen!
+rw_mango	mango!
+rs_fruits_mango	The mango is the king of snacks!
+rx_king	king!
+rx_snacks	snacks!
+rw_grapes	grapes!
+rs_fruits_grapes	The grapes went boing off my spoon!
+rx_boing	boing!
+rx_spoon	spoon!
+rw_strawberry	strawberry!
+rs_fruits_strawberry	The strawberry wears a tiny green hat!
+rw_watermelon	watermelon!
+rs_fruits_watermelon	I rode the watermelon down the hill!
+rx_rode	rode!
+rx_hill	hill!
+rw_pineapple	pineapple!
+rs_fruits_pineapple	The pineapple blasted off like a rocket!
+rw_cherry	cherry!
+rs_fruits_cherry	The cherry went plop into my milk!
+rx_plop	plop!
+rx_milk	milk!
+rw_lemon	lemon!
+rs_fruits_lemon	Yow! The lemon is super sour!
+rx_sour	sour!
+rw_peach	peach!
+rs_fruits_peach	A peach went plop on my head!
+rw_pear	pear!
+rs_fruits_pear	The pear has a funny wobbly belly!
+rx_funny	funny!
+rx_belly	belly!
+rw_kiwi	kiwi!
+rs_fruits_kiwi	The kiwi did a fuzzy wiggle dance!
+rx_fuzzy	fuzzy!
+rx_dance	dance!
+rw_coconut	coconut!
+rs_fruits_coconut	Bonk! The coconut squashed my sandcastle!
+rx_sandcastle	sandcastle!
+rw_melon	melon!
+rs_fruits_melon	The melon is bigger than my head!
+rx_bigger	bigger!
+rs_animals_cat	The cat is napping in my shoe!
+rx_napping	napping!
+rx_shoe	shoe!
+rw_cow	cow!
+rs_animals_cow	The cow says moo and wiggles!
+rx_moo	moo!
+rx_wiggles	wiggles!
+rw_pig	pig!
+rs_animals_pig	The pig did a big muddy splash!
+rw_duck	duck!
+rs_animals_duck	The duck is following me everywhere!
+rx_following	following!
+rx_everywhere	everywhere!
+rs_animals_frog	The frog jumped into my soup!
+rx_jumped	jumped!
+rx_soup	soup!
+rw_monkey	monkey!
+rs_animals_monkey	The monkey stole my banana!
+rx_stole	stole!
+rw_elephant	elephant!
+rs_animals_elephant	The elephant sneezed away my hat!
+rx_sneezed	sneezed!
+rw_tiger	tiger!
+rs_animals_tiger	The tiger jumped out and said boo!
+rx_out	out!
+rx_boo	boo!
+rw_bear	bear!
+rs_animals_bear	The bear gives the squishiest hugs!
+rx_squishiest	squishiest!
+rx_hugs	hugs!
+rw_rabbit	rabbit!
+rs_animals_rabbit	The rabbit is hopping on my head!
+rx_hopping	hopping!
+rw_giraffe	giraffe!
+rs_animals_giraffe	The giraffe ate the clouds for lunch!
+rx_ate	ate!
+rx_clouds	clouds!
+rw_penguin	penguin!
+rs_animals_penguin	The penguin is sliding on his belly!
+rx_sliding	sliding!
+rw_red	red!
+rs_colors_red	Uh oh! Red paint on my nose!
+rw_blue	blue!
+rs_colors_blue	Splat! Blue paint everywhere!
+rw_green	green!
+rs_colors_green	Green slime on my feet! Ew!
+rx_feet	feet!
+rx_ew	Ew!
+rw_yellow	yellow!
+rs_colors_yellow	Yellow like a sunny rubber duck!
+rx_sunny	sunny!
+rw_pink	pink!
+rs_colors_pink	Pink paint on my puppy? Silly!
+rx_puppy	puppy!
+rw_purple	purple!
+rs_colors_purple	The purple paint escaped its jar!
+rx_escaped	escaped!
+rx_jar	jar!
+rw_black	black!
+rs_colors_black	Black like a sneaky midnight cat!
+rx_sneaky	sneaky!
+rw_white	white!
+rs_colors_white	White like a fluffy snow cloud!
+rx_fluffy	fluffy!
+rx_cloud	cloud!
+rw_brown	brown!
+rs_colors_brown	Brown like a muddy little bear!
+rx_muddy	muddy!
+rw_rainbow	rainbow!
+rs_colors_rainbow	The rainbow is dancing over my house!
+rx_house	house!
+rw_car	car!
+rs_go_car	My car goes vroom and beep!
+rw_bus	bus!
+rs_go_bus	The bus is full of singing ducks!
+rx_full	full!
+rx_ducks	ducks!
+rw_truck	truck!
+rs_go_truck	The truck is carrying a giant cupcake!
+rx_carrying	carrying!
+rx_cupcake	cupcake!
+rw_plane	plane!
+rs_go_plane	The plane tickled the clouds!
+rx_tickled	tickled!
+rw_boat	boat!
+rs_go_boat	The boat splashed my sandwich!
+rx_splashed	splashed!
+rx_sandwich	sandwich!
+rs_go_bike	I rode my bike up a rainbow!
+rw_tractor	tractor!
+rs_go_tractor	The tractor goes chug chug chug!
+rx_chug	chug!
+rw_helicopter	helicopter!
+rs_go_helicopter	The helicopter blew off my hat!
+rx_blew	blew!
+rw_scooter	scooter!
+rs_go_scooter	The scooter zoomed past a snail!
+rx_past	past!
+rx_snail	snail!
+rw_ambulance	ambulance!
+rs_go_ambulance	The ambulance goes wee woo wee!
+rx_wee	wee!
+rw_happy	happy!
+rs_feelings_happy	I feel happy when cake is near!
+rx_near	near!
+rw_sad	sad!
+rs_feelings_sad	Feeling sad? A hug makes it better!
+rx_hug	hug!
+rx_better	better!
+rs_feelings_silly	Silly faces make my tummy giggle!
+rx_giggle	giggle!
+rw_sleepy	sleepy!
+rs_feelings_sleepy	So sleepy... my bed is calling!
+rx_bed	bed!
+rx_calling	calling!
+rw_angry	angry!
+rs_feelings_angry	When I'm angry I stomp like a dino!
+rx_stomp	stomp!
+rx_dino	dino!
+rw_scared	scared!
+rs_feelings_scared	Scared of the dark? Hold my hand!
+rx_dark	dark!
+rx_hand	hand!
+rw_love	love!
+rs_feelings_love	Love is a warm squishy hug!
+rx_warm	warm!
+rs_feelings_cool	Cool! Big sunglasses and a slow walk!
+rx_walk	walk!
+rw_yucky	yucky!
+rs_feelings_yucky	Yucky! Who put broccoli in my shoe?
+rx_broccoli	broccoli!
+rw_wow	wow!
+rs_feelings_wow	Wow! Did you see that sparkle?
+rx_see	see!
+rx_sparkle	sparkle!
+rw_hungry	hungry!
+rs_feelings_hungry	So hungry I could eat a whale!
+rw_shy	shy!
+rs_feelings_shy	Feeling shy? Peek out slowly!
+rx_peek	Peek!
+rx_slowly	slowly!
+rw_ball	ball!
+rs_toys_ball	The ball bounced over the moon!
+rx_bounced	bounced!
+rw_blocks	blocks!
+rs_toys_blocks	My blocks made a wobbly tall tower!
+rx_wobbly	wobbly!
+rx_tower	tower!
+rw_robot	robot!
+rs_toys_robot	The robot dances like a toaster!
+rx_dances	dances!
+rx_toaster	toaster!
+rw_puzzle	puzzle!
+rs_toys_puzzle	The puzzle lost its last piece!
+rx_lost	lost!
+rx_piece	piece!
+rw_drum	drum!
+rs_toys_drum	The drum goes boom boom boom!
+rx_boom	boom!
+rw_teddy	teddy!
+rs_toys_teddy	My teddy is the squishiest dancer!
+rx_dancer	dancer!
+rw_balloon	balloon!
+rs_toys_balloon	The balloon floated me to the clouds!
+rx_floated	floated!
+rw_slide	slide!
+rs_toys_slide	Whee! This slide is super fast!
+rx_fast	fast!
+rw_swing	swing!
+rs_toys_swing	The swing flung me past the moon!
+rx_flung	flung!
+rw_bubbles	bubbles!
+rs_toys_bubbles	The bubbles popped on my nose!
+rx_popped	popped!
+rw_mario	Mario!
+rs_pop_mario	Mario's mushroom grew super big!
+rx_mushroom	mushroom!
+rw_pikachu	Pikachu!
+rs_pop_pikachu	Pika! Pikachu charged my toast!
+rx_charged	charged!
+rx_toast	toast!
+rw_elsa	Elsa!
+rs_pop_elsa	Elsa turned everything icy blue!
+rx_everything	everything!
+rx_icy	icy!
+rw_spidey	Spidey!
+rs_pop_spidey	Spidey swung into my sandwich!
+rx_swung	swung!
+rw_batman	Batman!
+rs_pop_batman	Batman is scared of spiders!
+rx_spiders	spiders!
+rw_bluey	Bluey!
+rs_pop_bluey	Bluey is a bouncy blue puppy!
+rx_bouncy	bouncy!
+rw_minion	Minion!
+rs_pop_minion	The Minion ate all the bananas!
+rx_bananas	bananas!
+rw_sonic	Sonic!
+rs_pop_sonic	Sonic zoomed through my lunch!
+rx_zoomed	zoomed!
+rx_lunch	lunch!
+rw_hulk	Hulk!
+rs_pop_hulk	Hulk grew super big and strong!
+rx_big	big!
+rw_simba	Simba!
+rs_pop_simba	Simba chased his own tail!
+rx_chased	chased!
+rw_peppa	Peppa!
+rs_pop_peppa	Peppa jumped in a muddy puddle!
+rw_elmo	Elmo!
+rs_pop_elmo	Elmo loves tickly giggles!
+rx_loves	loves!
+rx_giggles	giggles!
+rw_ezdan	Ez-dahn!
+rs_family_ezdan	Ez-dahn is the boss of this house!
+rx_boss	boss!
+rw_zohaan	Zo-hahn!
+rs_family_zohaan	Zo-hahn bounced off every wall!
+rx_wall	wall!
+rw_ahad	Ah-had!
+rs_family_ahad	Ah-had walks like a fancy nawab!
+rx_walks	walks!
+rx_nawab	nawab!
+rw_ayat	Ah-yaht!
+rs_family_ayat	Ah-yaht needs a spotlight for her dramas!
+rx_spotlight	spotlight!
+rx_dramas	dramas!
+rw_ayzal	Ay-zal!
+rs_family_ayzal	Ay-zal is a sparkly little princess!
+rx_sparkly	sparkly!
+rx_princess	princess!
+rl_a	A — "ah! ah! ah!"
+rl_b	B — "buh! buh! buh!"
+rl_c	C — "kuh! kuh! kuh!"
+rl_d	D — "duh! duh! duh!"
+rl_e	E — "eh! eh! eh!"
+rl_f	F — "fff! fff! fff!"
+rl_g	G — "guh! guh! guh!"
+rl_h	H — "hhh! hhh! hhh!"
+rl_i	I — "ih! ih! ih!"
+rl_j	J — "juh! juh! juh!"
+rl_k	K — "kuh! kuh! kuh!"
+rl_l	L — "lll! lll! lll!"
+rl_m	M — "mmm! mmm! mmm!"
+rl_n	N — "nnn! nnn! nnn!"
+rl_o	O — "aw! aw! aw!"
+rl_p	P — "puh! puh! puh!"
+rl_q	Q — "kwuh! kwuh! kwuh!"
+rl_r	R — "rrr! rrr! rrr!"
+rl_s	S — "sss! sss! sss!"
+rl_t	T — "tuh! tuh! tuh!"
+rl_u	U — "uh! uh! uh!"
+rl_v	V — "vvv! vvv! vvv!"
+rl_w	W — "wuh! wuh! wuh!"
+rl_x	X — "ks! ks! ks!"
+rl_y	Y — "yuh! yuh! yuh!"
+rl_z	Z — "zzz! zzz! zzz!"

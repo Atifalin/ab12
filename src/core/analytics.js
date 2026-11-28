@@ -7,6 +7,9 @@
 //   e=x mode close (m=mode id, t=seconds inside)
 const ping = (q) => {
   try {
+    // The beacon endpoint only exists on the deployed nginx host; don't spew
+    // expected 404s into the console during local development/testing.
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
     const url = `/a.gif?${q}`;
     if (navigator.sendBeacon) navigator.sendBeacon(url);
     else fetch(url, { keepalive: true, cache: 'no-store' }).catch(() => {});

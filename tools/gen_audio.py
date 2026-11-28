@@ -21,7 +21,11 @@ OUT = ROOT / "public" / "audio"
 MANIFEST = ROOT / "tools" / "clips.txt"
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 ONLY_MISSING = "--only-missing" in sys.argv
+MANIFEST_ONLY = "--manifest-only" in sys.argv
 VOICE = ARGS[0] if ARGS else "Samantha"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reader_keys  # noqa: E402 — shared reader clip-key rules
 
 # Phonetic spellings so TTS says the letter NAME, not "capital C" etc.
 PHON = {
@@ -192,6 +196,11 @@ def build_manifest():
     clips.append(("find_ten", "You found ten! Amazing!"))
     clips.append(("try_again", "Try again!"))
     clips.append(("voice_on", "Voice on!"))
+
+    # Word Fun Reader — manifest only; rw_/rs_/rx_ are synthesised by
+    # gen_reader_audio.py (Kokoro/ffmpeg), never by macOS say.
+    for key, text, _kind in reader_keys.reader_clips():
+        clips.append((key, text))
     return clips
 
 
@@ -208,7 +217,11 @@ def main():
     clips = build_manifest()
     MANIFEST.write_text("\n".join(f"{n}\t{t}" for n, t in clips) + "\n")
     print(f"{len(clips)} clips -> {OUT} (voice: {VOICE})")
-    clips = [(n, t) for n, t in clips if not n.startswith("anisnd_")]
+    if MANIFEST_ONLY:
+        print(f"manifest-only: {MANIFEST} written, no audio rendered")
+        return
+    clips = [(n, t) for n, t in clips
+             if not n.startswith("anisnd_") and not re.match(r"r[wsxl]_", n)]
     if ONLY_MISSING:
         clips = [(n, t) for n, t in clips if not (OUT / f"{n}.m4a").exists()]
         print(f"--only-missing: {len(clips)} to generate")

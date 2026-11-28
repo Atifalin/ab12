@@ -183,6 +183,48 @@
   #status { font-size: 12.5px; min-height: 18px; margin-top: 8px; color: var(--muted); }
   .kbd-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
 
+  .rword { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); align-items: flex-start; }
+  .rword:first-child { border-top: 0; padding-top: 0; }
+  .rword .r-emoji { font-size: 34px; line-height: 1; width: 48px; height: 48px; border-radius: 10px; background: #f8fafc; border: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .rword .r-emoji img { width: 44px; height: 44px; object-fit: contain; }
+  .rword .r-body { flex: 1; min-width: 0; }
+  .rword .r-w { font-weight: 700; font-size: 15px; }
+  .rword .r-s { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+  .rline {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px;
+    border: 1px solid transparent; cursor: pointer; font-size: 12.5px;
+  }
+  .rline:hover { background: #f1f5f9; }
+  .rline.on { border-color: var(--accent); background: #eef2ff; }
+  .rline .rl-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); width: 58px; flex-shrink: 0; }
+  .rline .rl-key { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rline .rl-tick { color: var(--green); font-weight: 700; width: 16px; }
+  .dropzone { margin: 10px 0; padding: 16px; border: 2px dashed #cbd5e1; border-radius: 12px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .dropzone.over { border-color: var(--accent); background: #eef2ff; }
+  .mtrack { gap: 8px; }
+  .mtrack .mtitle { flex: 1; min-width: 90px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 13px; }
+  .mtrack .muse { border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 12.5px; }
+  .mpack { min-width: 140px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; font-size: 12.5px; }
+  .rline .btn { padding: 2px 7px; font-size: 11.5px; }
+  .rline-tiles { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 0 0 66px; }
+  .rline-tiles .rline { border: 1px solid var(--border); background: #fff; padding: 3px 8px; }
+  .rline-tiles .rline.on { border-color: var(--accent); background: #eef2ff; }
+
+  /* Reader heads manager */
+  .heads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .head-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #fbfdff; }
+  .head-card.necking { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,70,229,.16); }
+  .head-preview { width: 120px; height: 195px; position: relative; overflow: hidden; border-radius: 12px; background: linear-gradient(#dff4ff,#fff4d6); border: 1px solid #e2e8f0; cursor: crosshair; flex: 0 0 auto; }
+  .hp-rig { position: absolute; inset: 0; }
+  .hp-rig > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hp-head { position: absolute; z-index: 3; filter: drop-shadow(0 3px 3px rgba(15,23,42,.25)); }
+  .hp-head img, .hp-head svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .hp-point { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); z-index: 5; pointer-events: none; }
+  .head-drop { width: 100%; padding: 8px; border: 1.5px dashed #cbd5e1; border-radius: 8px; color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; }
+  .head-drop.over { border-color: var(--accent); background: #eef2ff; color: var(--accent); }
+  .head-zoom { width: 100%; display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+  .head-zoom input { flex: 1; min-width: 0; }
+
   .pic-badge { position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: #f1f5f9; color: var(--muted); }
   .item-card.custom .pic-badge { background: #dcfce7; color: var(--green); }
   .pic-emoji-tag { position: absolute; top: 8px; left: 8px; font-size: 15px; }
@@ -205,6 +247,7 @@
       <span>Content, Voices &amp; Assets</span>
     </div>
     <button class="nav-btn on" data-view="voices"><span>🎙️ Voice Packs</span><span class="nav-count" id="nc-voices"></span></button>
+    <button class="nav-btn" data-view="reader"><span>📖 Word Fun Reader</span><span class="nav-count" id="nc-reader"></span></button>
     <button class="nav-btn" data-view="family"><span>💛 Family Members</span><span class="nav-count" id="nc-family"></span></button>
     <button class="nav-btn" data-view="puzzles"><span>🧩 Puzzle Maker</span><span class="nav-count" id="nc-puzzles"></span></button>
     <button class="nav-btn" data-view="recipes"><span>🚀 Build &amp; Go</span><span class="nav-count" id="nc-recipes"></span></button>
@@ -255,7 +298,41 @@
           </div>
         </div>
 
-        <!-- 2. FAMILY PANE -->
+        <!-- 2. READER PANE -->
+        <div id="reader-pane" style="display:none">
+          <div class="section-head">
+            <div>
+              <h2>Word Fun Reader</h2>
+              <p class="section-sub" id="reader-overall">Record every word &amp; sentence so the kids hear YOUR voices.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Active Pack</h3>
+            <div class="tabs" id="reader-tabs"></div>
+            <h3 style="margin-top:14px">Reader Packs</h3>
+            <div class="chips" id="reader-chips"></div>
+            <div class="pub-bar" style="margin-top:12px"><i id="reader-fill"></i></div>
+            <div style="margin-top:8px;font-size:12px;color:var(--muted)" id="reader-count"></div>
+          </div>
+          <div class="panel">
+            <div id="reader-words"></div>
+          </div>
+          <div class="panel">
+            <h3>🧒 Heads</h3>
+            <p class="section-sub">Replace a kid's photo, remove it for the cartoon fallback, click the preview to set the neck point, and zoom the head. PNG, JPG, HEIC and WebP are converted automatically.</p>
+            <div id="heads-grid" class="heads-grid"></div>
+          </div>
+          <div class="panel">
+            <h3>🎵 Music</h3>
+            <p class="section-sub">Drop in any audio file — MP3, M4A, MP4, WAV, AAC, FLAC or OGG. It's converted automatically.</p>
+            <div class="dropzone" id="music-drop">＋ Add music — click or drop an audio file here<input type="file" id="music-file" accept=".mp3,.m4a,.mp4,.aac,.wav,.aiff,.flac,.ogg,.mov,audio/*" style="display:none"></div>
+            <div id="music-list"></div>
+            <h3 style="margin-top:14px">Pack music</h3>
+            <div id="music-packs"></div>
+          </div>
+        </div>
+
+        <!-- 3. FAMILY PANE -->
         <div id="family-pane" style="display:none">
           <div class="section-head">
             <div>
@@ -303,7 +380,7 @@
           </div>
         </div>
 
-        <!-- 3. PUZZLES PANE -->
+        <!-- 4. PUZZLES PANE -->
         <div id="puzzles-pane" style="display:none">
           <div class="section-head">
             <div>
@@ -350,7 +427,7 @@
           </div>
         </div>
 
-        <!-- 4. BUILD & GO RECIPES PANE -->
+        <!-- 5. BUILD & GO RECIPES PANE -->
         <div id="recipes-pane" style="display:none">
           <div class="section-head">
             <div>
@@ -414,7 +491,7 @@
           </div>
         </div>
 
-        <!-- 5. ITEM PICTURES PANE -->
+        <!-- 6. ITEM PICTURES PANE -->
         <div id="pics-pane" style="display:none">
           <div class="section-head">
             <div>
@@ -502,6 +579,9 @@ let members = [], family = {members:[]}, curMember = '', curLine = 'name';
 let puzzlesList = [], puzzlesData = {puzzles:[]}, curPuzzle = '', pzImg64 = null;
 let recipesList = [], recipesData = {recipes:[]}, curRecipe = '', curRecipeLine = 'name', rcImg64 = null;
 let picsMap = {}, svgById = {}, picCat = 'all', picQuery = '', picTargetId = '';
+let readerPacks = [], readerLetters = [], curRPack = '', curRIdx = 0;
+let music = { tracks: [], packs: {} };
+let heads = [], kidArt = null, neckFor = '';
 
 const PIC_CATS = [
   ['all', 'All'], ['letters', 'Letters A–Z'], ['animals', 'Animals'],
@@ -653,7 +733,23 @@ const clipKey = () => isPool() ? group : (clips[idx] ? clips[idx].key : 'cheer')
 const member = () => members.find((m) => m.id === curMember) || null;
 const famMember = () => (family.members || []).find((m) => m.id === curMember) || null;
 const memTakes = (l) => ((famMember() || {}).lines || {})[l] || [];
+const LETTER_PACK = { id: '__letters', title: 'Letter voices', emoji: '🔤', words: [] };
+const rpack = () => curRPack === '__letters' ? LETTER_PACK : (readerPacks.find((p) => p.id === curRPack) || null);
+// flat line list for the selected reader pack: word, sentence, tile words
+function rlines(p) {
+  if (p && p.id === '__letters')
+    return readerLetters.map(([key, text]) => ({ key, text, tag: 'Letter', wi: text }));
+  const out = [];
+  (p ? p.words : []).forEach((w) => {
+    out.push({key: w.word_key, text: w.w + '!', tag: 'Word', wi: w.w});
+    out.push({key: w.sent_key, text: w.sentence, tag: 'Sentence', wi: w.w});
+    w.extras.forEach((x) => out.push({key: x.key, text: x.word + '!', tag: 'Tile', wi: w.w}));
+  });
+  return out;
+}
+const rsel = () => rlines(rpack())[curRIdx] || null;
 
+const isReaderKey = (k) => /^r[wsxl]_/.test(k);
 function groupOf(key) {
   for (const [p] of GROUPS) if (p && key.startsWith(p)) return p;
   return '';
@@ -686,6 +782,7 @@ function updateNavCounts() {
   $('#nc-puzzles').textContent = puzzlesList.length;
   $('#nc-recipes').textContent = recipesList.length;
   $('#nc-pics').textContent = Object.keys(picsMap).length;
+  $('#nc-reader').textContent = readerPacks.length;
 }
 
 function drawCard({prompt, sub, keyname, pos, takeFiles, takeUrl}) {
@@ -706,6 +803,7 @@ function draw() {
   $('#rec-card').style.display = showRec ? '' : 'none';
   $('#workspace').classList.toggle('full', !showRec);
   if (view === 'voices') drawVoices();
+  else if (view === 'reader') { drawReader(); drawHeads(); drawMusic(); }
   else if (view === 'family') drawFamily();
   else if (view === 'puzzles') drawPuzzles();
   else if (view === 'recipes') drawRecipes();
@@ -748,6 +846,246 @@ function drawVoices() {
       takeFiles: takes(voice, c.key), takeUrl: `/audio/voices/${voice}/`,
     });
   }
+}
+
+// ---------- reader heads manager ----------
+import('/src/modes/reader/kidArt.js').then((m) => {
+  kidArt = m;
+  if (view === 'reader') drawHeads();
+}).catch(() => {});
+
+function hpLayout(card, h) {
+  const rig = card.querySelector('.hp-rig');
+  const hd = card.querySelector('.hp-head');
+  if (!rig || !hd) return;
+  const fac = rig.clientWidth / 160 || 0.75;
+  const img = hd.querySelector('img');
+  const ar = img ? (img.naturalWidth / (img.naturalHeight || 1) || 0.85) : 1;
+  const neck = h.neck || [0.5, 0.92];
+  const scale = Math.max(0.5, Math.min(1.8, +h.scale || 1));
+  const wl = 118 * scale, hl = wl / ar;
+  hd.style.width = wl * fac + 'px';
+  hd.style.height = hl * fac + 'px';
+  hd.style.left = (80 - wl * neck[0]) * fac + 'px';
+  hd.style.top = (92 - hl * neck[1]) * fac + 'px';
+  const pt = hd.querySelector('.hp-point');
+  if (pt) { pt.style.left = neck[0] * 100 + '%'; pt.style.top = neck[1] * 100 + '%'; }
+}
+
+function drawHeads() {
+  const grid = $('#heads-grid');
+  if (!grid) return;
+  if (!kidArt) {
+    grid.innerHTML = '<div style="color:var(--muted);padding:10px">Loading head previews…</div>';
+    return;
+  }
+  grid.innerHTML = heads.map((h) => {
+    const headInner = h.file
+      ? `<img src="/reader/heads/${esc(h.file)}" alt="${esc(h.name)}" draggable="false">`
+      : kidArt.kidHeadSvg(h.id);
+    return `<div class="head-card${neckFor === h.id ? ' necking' : ''}" data-h="${esc(h.id)}">
+      <div class="head-preview" title="Click after “Set neck” where the chin meets the body">
+        <div class="hp-rig">${kidArt.kidBodySvg(h.id)}<div class="hp-head">${headInner}<i class="hp-point"></i></div></div>
+      </div>
+      <div class="item-title">${esc(h.name)}</div>
+      <div class="item-sub">${h.file ? esc(h.file) : 'cartoon fallback'}</div>
+      <label class="head-zoom"><span>zoom</span><input type="range" min="0.5" max="1.8" step="0.01" value="${esc(h.scale || 1)}" data-zoom="${esc(h.id)}"><span>${Math.round((h.scale || 1) * 100)}%</span></label>
+      <div class="head-drop" data-drop="${esc(h.id)}">＋ upload / drop head photo</div>
+      <input type="file" accept=".png,.jpg,.jpeg,.heic,.webp,image/png,image/jpeg,image/webp,image/heic" data-file="${esc(h.id)}" style="display:none">
+      <div class="item-actions">
+        <button class="btn sm${neckFor === h.id ? ' primary' : ''}" data-neck="${esc(h.id)}">📍 ${neckFor === h.id ? 'click preview…' : 'set neck'}</button>
+        <button class="btn sm danger" data-remove="${esc(h.id)}" ${h.file ? '' : 'disabled'}>✕ remove</button>
+      </div>
+    </div>`;
+  }).join('');
+  heads.forEach((h) => {
+    const card = grid.querySelector(`[data-h="${h.id}"]`);
+    const img = card && card.querySelector('.hp-head img');
+    if (img) img.addEventListener('load', () => hpLayout(card, h), { once: true });
+    if (card) hpLayout(card, h);
+  });
+}
+
+async function patchHead(id, body) {
+  const r = await fetch('/api/reader/heads/' + id, {
+    method: 'PATCH', headers: { 'X-Studio': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (j.heads) heads = j.heads;
+  if (!r.ok) setStatus(j.error || 'head update failed');
+  drawHeads();
+  return r.ok;
+}
+
+async function uploadHead(id, f) {
+  setStatus('Converting ' + f.name + '…', true);
+  const r = await fetch('/api/reader/heads/' + id + '?name=' + encodeURIComponent(f.name), {
+    method: 'POST', headers: { 'X-Studio': '1', 'Content-Type': 'application/octet-stream' }, body: f,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (j.heads) heads = j.heads;
+  setStatus(r.ok ? 'Updated head photo' : (j.error || 'upload failed'), r.ok);
+  drawHeads();
+}
+
+$('#heads-grid').addEventListener('click', async (e) => {
+  const card = e.target.closest('.head-card');
+  if (!card) return;
+  const id = card.dataset.h;
+  const dz = e.target.closest('.head-drop');
+  if (dz) { card.querySelector(`input[data-file="${id}"]`).click(); return; }
+  const nb = e.target.closest('[data-neck]');
+  if (nb) {
+    neckFor = neckFor === id ? '' : id;
+    drawHeads();
+    return;
+  }
+  const rm = e.target.closest('[data-remove]');
+  if (rm) {
+    if (!confirm('Remove this head photo? The cartoon fallback will be used.')) return;
+    const r = await fetch('/api/reader/heads/' + id, { method: 'DELETE', headers: { 'X-Studio': '1' } });
+    const j = await r.json().catch(() => ({}));
+    if (j.heads) heads = j.heads;
+    setStatus(r.ok ? 'Cartoon fallback enabled' : (j.error || 'remove failed'), r.ok);
+    drawHeads();
+    return;
+  }
+  const pv = e.target.closest('.head-preview');
+  if (pv && neckFor === id) {
+    const hd = card.querySelector('.hp-head');
+    const rct = hd.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (e.clientX - rct.left) / Math.max(1, rct.width)));
+    const y = Math.max(0, Math.min(1, (e.clientY - rct.top) / Math.max(1, rct.height)));
+    neckFor = '';
+    await patchHead(id, { neck: [x, y] });
+    setStatus('Neck point saved', true);
+  }
+});
+$('#heads-grid').addEventListener('change', (e) => {
+  const inp = e.target.closest('input[data-file]');
+  if (inp && inp.files[0]) {
+    const f = inp.files[0];
+    inp.value = '';
+    uploadHead(inp.dataset.file, f);
+  }
+});
+$('#heads-grid').addEventListener('input', (e) => {
+  const z = e.target.closest('input[data-zoom]');
+  if (!z) return;
+  const h = heads.find((x) => x.id === z.dataset.zoom);
+  if (!h) return;
+  h.scale = +z.value;
+  z.nextElementSibling.textContent = Math.round(h.scale * 100) + '%';
+  hpLayout(z.closest('.head-card'), h);
+  clearTimeout(z._t);
+  z._t = setTimeout(() => patchHead(z.dataset.zoom, { scale: h.scale }), 450);
+});
+$('#heads-grid').addEventListener('dragover', (e) => {
+  const dz = e.target.closest('.head-drop');
+  if (!dz) return;
+  e.preventDefault(); dz.classList.add('over');
+});
+$('#heads-grid').addEventListener('dragleave', (e) => {
+  const dz = e.target.closest('.head-drop');
+  if (dz) dz.classList.remove('over');
+});
+$('#heads-grid').addEventListener('drop', (e) => {
+  const dz = e.target.closest('.head-drop');
+  if (!dz) return;
+  e.preventDefault(); dz.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) uploadHead(dz.dataset.drop, f);
+});
+
+function drawReader() {
+  const packs = manifest.packs || {};
+  const slugs = Object.keys(packs);
+  if (!voice || !packs[voice]) voice = slugs[0] || '';
+  $('#reader-tabs').innerHTML = slugs.map((s) =>
+    `<button class="tab ${s === voice ? 'on' : ''}" data-v="${esc(s)}">${esc(packs[s].name || s)}</button>`).join('') +
+    `<button class="tab" data-v="__new">＋ New pack</button>`;
+  if (!curRPack || (!readerPacks.find((p) => p.id === curRPack) && curRPack !== '__letters'))
+    curRPack = readerPacks[0] ? readerPacks[0].id : '__letters';
+  const p = rpack();
+  // pack chips with recorded/total for the active voice pack (+ letter voices)
+  $('#reader-chips').innerHTML = [...readerPacks, LETTER_PACK].map((rp) => {
+    const lines = rlines(rp);
+    const done = lines.filter((l) => takes(voice, l.key).length).length;
+    return `<button class="chip ${rp.id === curRPack ? 'on' : ''}" data-rp="${esc(rp.id)}">${esc(rp.emoji)} ${esc(rp.title)}<small>${done}/${lines.length}</small></button>`;
+  }).join('');
+  const lines = rlines(p);
+  const done = lines.filter((l) => takes(voice, l.key).length).length;
+  $('#reader-fill').style.width = (lines.length ? done / lines.length * 100 : 0) + '%';
+  $('#reader-count').textContent = p
+    ? `${done} of ${lines.length} lines in “${p.title}” recorded for “${(packs[voice] || {}).name || voice}”`
+    : '';
+  $('#reader-overall').textContent = p
+    ? `Recording for “${(packs[voice] || {}).name || voice || '— no voice pack yet'}” — takes save into the active voice pack.`
+    : '';
+  if (curRIdx >= lines.length) curRIdx = 0;
+
+  // word cards
+  if (curRPack === '__letters') {
+    $('#reader-words').innerHTML = `<div class="rword"><div class="r-body">
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Say the letter's sound three times in a silly voice — e.g. 'buh! buh! buh!'</div>
+      ${lines.map((l) => {
+        const li = lines.indexOf(l);
+        const tk = takes(voice, l.key);
+        return `<div class="rline${li === curRIdx ? ' on' : ''}" data-ri="${li}">
+          <span class="rl-tick">${tk.length ? '✓' : ''}</span>
+          <span class="rl-tag">Letter</span>
+          <span class="rl-key">${esc(l.key)} — ${esc(l.text)}</span>
+          ${tk.length ? `<button class="btn sm rtake" data-f="${esc(tk[0])}">▶</button>` : ''}
+          <button class="btn sm rdef" data-k="${esc(l.key)}">▶ default</button>
+        </div>`;
+      }).join('')}
+    </div></div>`;
+  } else $('#reader-words').innerHTML = (p ? p.words : []).map((w) => {
+    const line = (tag, key) => {
+      const li = lines.findIndex((l) => l.key === key && l.wi === w.w);
+      const tk = takes(voice, key);
+      const on = li === curRIdx ? ' on' : '';
+      return `<div class="rline${on}" data-ri="${li}">
+        <span class="rl-tick">${tk.length ? '✓' : ''}</span>
+        <span class="rl-tag">${tag}</span>
+        <span class="rl-key">${esc(key)}</span>
+        ${tk.length ? `<button class="btn sm rtake" data-f="${esc(tk[0])}" title="Play your take">▶</button>` : ''}
+        <button class="btn sm rdef" data-k="${esc(key)}" title="Play default voice">▶ default</button>
+      </div>`;
+    };
+    const art = w.kid_head ? `<img src="/reader/heads/${esc(w.kid_head)}" alt="">` : esc(w.emoji);
+    const tiles = w.extras.map((x) => {
+      const li = lines.findIndex((l) => l.key === x.key && l.wi === w.w);
+      const tk = takes(voice, x.key);
+      return `<div class="rline${li === curRIdx ? ' on' : ''}" data-ri="${li}">
+        <span class="rl-tick">${tk.length ? '✓' : ''}</span><span>${esc(x.word)}</span>
+        ${tk.length ? `<button class="btn sm rtake" data-f="${esc(tk[0])}">▶</button>` : ''}
+        <button class="btn sm rdef" data-k="${esc(x.key)}">▶</button>
+      </div>`;
+    }).join('');
+    return `<div class="rword">
+      <div class="r-emoji">${art}</div>
+      <div class="r-body">
+        <div class="r-w">${esc(w.w)}</div>
+        <div class="r-s">${esc(w.sentence)}</div>
+        ${line('Word', w.word_key)}
+        ${line('Sentence', w.sent_key)}
+        ${tiles ? `<div class="rline-tiles">${tiles}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--muted)">No packs loaded — check /api/reader.</div>';
+
+  const sel = rsel();
+  if (!sel) {
+    drawCard({prompt: 'Select a line to record', sub: 'Every word and sentence can have your voice.', keyname: '', pos: '', takeFiles: [], takeUrl: ''});
+    return;
+  }
+  drawCard({
+    prompt: sel.text,
+    sub: `${p.title} · ${sel.wi} · ${sel.tag}` + (takes(voice, sel.key).length ? ' · ✓ recorded' : ' · plays the default voice until recorded'),
+    keyname: sel.key, pos: `${curRIdx + 1} / ${lines.length}`,
+    takeFiles: takes(voice, sel.key), takeUrl: `/audio/voices/${voice}/`,
+  });
 }
 
 function drawFamily() {
@@ -886,6 +1224,7 @@ async function startRec() {
   if (view === 'family' && !member()) { setStatus('Select or add a family member first'); return; }
   if (view === 'puzzles' && !curPuzzle) { setStatus('Create or select a puzzle first'); return; }
   if (view === 'recipes' && !curRecipe) { setStatus('Create or select a recipe first'); return; }
+  if (view === 'reader' && (!voice || !rsel())) { setStatus('Pick a voice pack and a line first'); return; }
   starting = true;
   stopPlay();
   try {
@@ -978,13 +1317,14 @@ async function processAudio(blob) {
 
 function recEndpoint() {
   if (view === 'voices') return `/api/save?voice=${voice}&clip=${encodeURIComponent(clipKey())}`;
+  if (view === 'reader') { const l = rsel(); return l ? `/api/save?voice=${voice}&clip=${encodeURIComponent(l.key)}` : ''; }
   if (view === 'family') return `/api/family/${curMember}/lines/${curLine}`;
   if (view === 'puzzles') return `/api/puzzles/${curPuzzle}/takes`;
   if (view === 'recipes') return `/api/recipes/${curRecipe}/lines/${curRecipeLine}`;
   return '';
 }
 function delTakeEndpoint(f) {
-  if (view === 'voices') return `/api/take?voice=${voice}&file=${encodeURIComponent(f)}`;
+  if (view === 'voices' || view === 'reader') return `/api/take?voice=${voice}&file=${encodeURIComponent(f)}`;
   if (view === 'family') return `/api/family/${curMember}/lines/${curLine}/${encodeURIComponent(f)}`;
   if (view === 'puzzles') return `/api/puzzles/${curPuzzle}/takes/${encodeURIComponent(f)}`;
   if (view === 'recipes') return `/api/recipes/${curRecipe}/lines/${curRecipeLine}/${encodeURIComponent(f)}`;
@@ -996,7 +1336,7 @@ async function save() {
   const r = await fetch(recEndpoint(), {method: 'POST', body: pendingBlob});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { setStatus('Save failed: ' + (j.error || r.status)); return; }
-  if (view === 'voices') manifest = j.manifest;
+  if (view === 'voices' || view === 'reader') manifest = j.manifest;
   else if (view === 'family') { members = j.members; family = j.family; }
   else if (view === 'puzzles') { puzzlesList = j.items; puzzlesData = j.puzzles; }
   else if (view === 'recipes') { recipesList = j.items; recipesData = j.recipes; }
@@ -1004,14 +1344,14 @@ async function save() {
   refreshBadge();
   const wasPool = view === 'voices' && isPool();
   draw();
-  if (view === 'voices' && !wasPool) nextMissing();
+  if ((view === 'voices' && !wasPool) || view === 'reader') nextMissing();
 }
 async function delTake(f) {
   stopPlay();
   const r = await fetch(delTakeEndpoint(f), {method: 'DELETE'});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { setStatus('Delete failed: ' + (j.error || r.status)); return; }
-  if (view === 'voices') manifest = j.manifest;
+  if (view === 'voices' || view === 'reader') manifest = j.manifest;
   else if (view === 'family') { members = j.members; family = j.family; }
   else if (view === 'puzzles') { puzzlesList = j.items; puzzlesData = j.puzzles; }
   else if (view === 'recipes') { recipesList = j.items; recipesData = j.recipes; }
@@ -1019,6 +1359,11 @@ async function delTake(f) {
   draw();
 }
 function nav(d) {
+  if (view === 'reader') {
+    const n = rlines(rpack()).length;
+    if (n) { curRIdx = (curRIdx + d + n) % n; }
+    stopPlay(); draw(); return;
+  }
   if (view === 'family') {
     const i = FAMILY_LINES.findIndex(([l]) => l === curLine);
     curLine = FAMILY_LINES[(i + d + FAMILY_LINES.length) % FAMILY_LINES.length][0];
@@ -1031,6 +1376,14 @@ function nav(d) {
   stopPlay(); draw();
 }
 function nextMissing() {
+  if (view === 'reader') {
+    const lines = rlines(rpack());
+    for (let i = 0; i < lines.length; i++) {
+      const j = (curRIdx + i) % lines.length;
+      if (!takes(voice, lines[j].key).length) { curRIdx = j; draw(); return; }
+    }
+    return;
+  }
   if (view === 'family') {
     for (const [l] of FAMILY_LINES) if (!memTakes(l).length) { curLine = l; draw(); return; }
     return;
@@ -1235,7 +1588,7 @@ $('#recipes-grid').addEventListener('click', async (e) => {
 document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => {
   view = b.dataset.view;
   document.querySelectorAll('.nav-btn').forEach((x) => x.classList.toggle('on', x === b));
-  ['voices', 'family', 'puzzles', 'recipes', 'pics'].forEach((v) => {
+  ['voices', 'reader', 'family', 'puzzles', 'recipes', 'pics'].forEach((v) => {
     $(`#${v}-pane`).style.display = view === v ? '' : 'none';
   });
   stopPlay(); discardPending();
@@ -1301,6 +1654,22 @@ $('#pics-grid').addEventListener('drop', (e) => {
 $('#tabs').addEventListener('click', (e) => {
   const v = e.target.dataset.v; if (!v) return;
   if (v === '__new') newPack(); else { voice = v; draw(); }
+});
+$('#reader-tabs').addEventListener('click', (e) => {
+  const v = e.target.dataset.v; if (!v) return;
+  if (v === '__new') newPack(); else { voice = v; draw(); }
+});
+$('#reader-chips').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-rp]'); if (!c) return;
+  curRPack = c.dataset.rp; curRIdx = 0; draw();
+});
+$('#reader-words').addEventListener('click', (e) => {
+  const tk = e.target.closest('.rtake');
+  if (tk) { e.stopPropagation(); playUrl(`/audio/voices/${voice}/${tk.dataset.f}`, tk); return; }
+  const df = e.target.closest('.rdef');
+  if (df) { e.stopPropagation(); playUrl(`/audio/${df.dataset.k}.m4a`, df); return; }
+  const row = e.target.closest('.rline');
+  if (row) { curRIdx = +row.dataset.ri; draw(); }
 });
 $('#pack-tools').addEventListener('click', (e) => {
   if (e.target.id === 'rename-pack') renamePack();
@@ -1425,16 +1794,98 @@ refreshBadge();
 setInterval(refreshBadge, 15000);
 pollPub();
 
+  function drawMusic() {
+    const rows = music.tracks.map((t) => {
+      const dur = t.duration ? `${t.duration}s` : '';
+      return `<div class="rline mtrack" data-tid="${esc(t.id)}">
+        <button class="btn sm mplay" data-f="${esc(t.file)}">▶</button>
+        <input class="mtitle" value="${esc(t.title || '')}" data-tid="${esc(t.id)}">
+        <span class="rl-key">${dur}${t.builtin ? ' · built-in' : ''}</span>
+        <select class="muse" data-tid="${esc(t.id)}">
+          <option value="menu"${t.use === 'menu' ? ' selected' : ''}>Menu music</option>
+          <option value="play"${t.use === 'play' ? ' selected' : ''}>Game music</option>
+          <option value="off"${t.use === 'off' ? ' selected' : ''}>Off</option>
+        </select>
+        ${t.builtin ? '' : `<button class="btn sm danger mdel" data-tid="${esc(t.id)}">🗑</button>`}
+      </div>`;
+    }).join('') || '<div style="color:var(--muted)">No tracks.</div>';
+    $('#music-list').innerHTML = rows;
+    $('#music-packs').innerHTML = readerPacks.map((rp) => {
+      const sel = (music.packs || {})[rp.id] || [];
+      const opts = music.tracks.map((t) =>
+        `<option value="${esc(t.id)}"${sel.includes(t.id) ? ' selected' : ''}>${esc(t.title || t.id)}</option>`).join('');
+      return `<div class="rline"><span class="rl-tag">${esc(rp.emoji)} ${esc(rp.title)}</span>
+        <select class="mpack" data-p="${esc(rp.id)}" multiple size="3">${opts}</select>
+        <span class="rl-key">${sel.length ? '' : 'default'}</span></div>`;
+    }).join('');
+  }
+
+  async function musicPatch(body) {
+    const r = await fetch('/api/reader/music', { method: 'PATCH', headers: { 'X-Studio': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (j.music) music = j.music;
+    if (!r.ok) setStatus(j.error || 'music update failed');
+    drawMusic();
+  }
+
+  $('#music-drop').addEventListener('click', () => $('#music-file').click());
+  $('#music-file').addEventListener('change', () => { const f = $('#music-file').files[0]; $('#music-file').value = ''; if (f) uploadMusic(f); });
+  $('#music-drop').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('over'); });
+  $('#music-drop').addEventListener('dragleave', (e) => e.currentTarget.classList.remove('over'));
+  $('#music-drop').addEventListener('drop', (e) => { e.preventDefault(); e.currentTarget.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) uploadMusic(f); });
+
 (async () => {
   import('/src/core/svgArt.js').then((m) => { svgById = m.SVG_BY_ID || {}; if (view === 'pics') drawPics(); }).catch(() => {});
-  const [cr, fr, pr, pzr, rcr] = await Promise.all([
+  async function uploadMusic(f) {
+    setStatus('Converting ' + f.name + '…', true);
+    const r = await fetch('/api/reader/music?name=' + encodeURIComponent(f.name),
+      { method: 'POST', headers: { 'X-Studio': '1', 'Content-Type': 'application/octet-stream' }, body: f });
+    const j = await r.json().catch(() => ({}));
+    if (j.music) music = j.music;
+    setStatus(r.ok ? 'Added ' + f.name : (j.error || 'upload failed'), r.ok);
+    drawMusic();
+  }
+  $('#music-list').addEventListener('click', (e) => {
+    const pl = e.target.closest('.mplay');
+    if (pl) { playUrl('/reader/music/' + pl.dataset.f, pl); return; }
+    const del = e.target.closest('.mdel');
+    if (del) {
+      fetch('/api/reader/music?id=' + encodeURIComponent(del.dataset.tid), { method: 'DELETE', headers: { 'X-Studio': '1' } })
+        .then((r) => r.json()).then((j) => { if (j.music) music = j.music; drawMusic(); });
+    }
+  });
+  $('#music-list').addEventListener('change', (e) => {
+    const sel = e.target.closest('.muse');
+    if (sel) musicPatch({ id: sel.dataset.tid, use: sel.value });
+  });
+  $('#music-list').addEventListener('input', (e) => {
+    const ti = e.target.closest('.mtitle');
+    if (!ti) return;
+    clearTimeout(ti._t);
+    ti._t = setTimeout(() => musicPatch({ id: ti.dataset.tid, title: ti.value }), 600);
+  });
+  $('#music-packs').addEventListener('change', (e) => {
+    const sel = e.target.closest('.mpack');
+    if (sel) musicPatch({ pack: sel.dataset.p, trackIds: [...sel.selectedOptions].map((o) => o.value) });
+  });
+
+  const [cr, fr, pr, pzr, rcr, rr, mr, hr] = await Promise.all([
     fetch('/api/clips').then((r) => r.json()).catch(() => ({})),
     fetch('/api/family').then((r) => r.json()).catch(() => ({})),
     fetch('/api/pics').then((r) => r.json()).catch(() => ({})),
     fetch('/api/puzzles').then((r) => r.json()).catch(() => ({})),
     fetch('/api/recipes').then((r) => r.json()).catch(() => ({})),
+    fetch('/api/reader').then((r) => r.json()).catch(() => ({})),
+    fetch('/api/reader/music').then((r) => r.json()).catch(() => ({})),
+    fetch('/api/reader/heads').then((r) => r.json()).catch(() => ({})),
   ]);
-  clips = cr.clips || []; manifest = cr.manifest || {packs:{}, voices:{}};
+  // reader keys (rw_/rs_/rx_) live on the Reader page, never in Voice Packs
+  clips = (cr.clips || []).filter((c) => !isReaderKey(c.key));
+  manifest = cr.manifest || {packs:{}, voices:{}};
+  readerPacks = rr.packs || [];
+  readerLetters = rr.letters || [];
+  music = mr.tracks ? mr : { tracks: [], packs: {} };
+  heads = hr.heads || [];
   members = fr.members || []; family = fr.family || {members: []};
   picsMap = pr.pics || {};
   puzzlesList = pzr.items || []; puzzlesData = pzr.puzzles || {puzzles: []};
