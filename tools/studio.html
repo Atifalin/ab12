@@ -557,6 +557,7 @@ const GROUPS = [
   ['sortb_', 'Sort — baskets'], ['sortq_', 'Sort — prompts'], ['sorti_', 'Sort — items'], ['sort_', 'Sort — misc'],
   ['feedq_l_', 'Feed — letters'], ['feedq_c_', 'Feed — colours'], ['feedq_n_', 'Feed — counting'],
   ['feedi_', 'Feed — foods'], ['feedsfx_', 'Feed — sounds & reactions'], ['feed_', 'Feed — misc'],
+  ['rsfx_', 'Reader — reactions & giggles'],
   ['puz_', 'Picture Puzzle'], ['bg_go_', 'Build & Go — launch'], ['bg_v_', 'Build & Go — vehicles'], ['bg_', 'Build & Go — misc'],
   ['smash_', 'Smash'], ['', 'Other'],
 ];
@@ -1810,7 +1811,9 @@ pollPub();
       </div>`;
     }).join('') || '<div style="color:var(--muted)">No tracks.</div>';
     $('#music-list').innerHTML = rows;
-    $('#music-packs').innerHTML = readerPacks.map((rp) => {
+    // the classroom is a virtual pack — it has its own music slot in the game
+    const musicPacks = [{ id: 'classroom', emoji: '🏫', title: 'Classroom' }, ...readerPacks];
+    $('#music-packs').innerHTML = musicPacks.map((rp) => {
       const sel = (music.packs || {})[rp.id] || [];
       const opts = music.tracks.map((t) =>
         `<option value="${esc(t.id)}"${sel.includes(t.id) ? ' selected' : ''}>${esc(t.title || t.id)}</option>`).join('');

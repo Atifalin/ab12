@@ -253,15 +253,6 @@
       "open": true,
       "words": [
         {
-          "w": "Allah",
-          "emoji": "\u2728",
-          "s": "[Allah] made the [sun], the moon and [me]!",
-          "gag": "creation",
-          "bg": "sky",
-          "tts": "Allah",
-          "stts": "[Allah] made the [sun], the moon and [me]!"
-        },
-        {
           "w": "Bismillah",
           "emoji": "\ud83c\udf7d\ufe0f",
           "s": "We say [Bismillah] before we [eat]!",

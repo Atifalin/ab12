@@ -1,16 +1,19 @@
 import { gsap } from 'gsap';
 import DATA from './packs.json';
-import { makeKid } from './kids.js';
+import { makeKid, loadSprites } from './kids.js';
 import { kidHeadSvg } from './kidArt.js';
 import { playScene, STAGE_W, STAGE_H } from './scenes.js';
+import { startPlaytime } from './playtime.js';
+import { phaseClassroom } from './classroom.js';
 import { playMusic, stopMusic, setMusicEnabled, loadMusic } from './music.js';
 import { LETTER_SOUNDS, slug } from '../../content.js';
-import { makeDraggable, flyFromDrop } from '../../core/drag.js';
+import { makeDraggable } from '../../core/drag.js';
 import { makeSim } from './physics.js';
 import { artHtml, setArt } from '../../core/art.js';
 import { rand, rnd } from '../../core/util.js';
 import { holdToActivate, toast } from '../../core/effects.js';
 import { saveSettings } from '../../core/settings.js';
+import { voiceBusy } from '../../core/voice.js';
 
 // ---------- reader game flow ----------
 const LS_KEY = 'ab12-reader';
@@ -22,7 +25,7 @@ const PACK_WORDS = new Set();
 PACKS.forEach((p) => p.words.forEach((w) => PACK_WORDS.add(slug(w.w))));
 
 let root = null, ctx = null;
-let timers = [], drags = [], rigged = [], gtls = [], scene = null;
+let timers = [], drags = [], rigged = [], gtls = [], scene = null, playtime = null;
 let doneMap = {}, last = {};
 let inputReady = false, wrong = 0, hintT = null, babbleT = null;
 let sim = null, simBoundsFn = null;
@@ -82,10 +85,17 @@ function killPhase() {
   simBoundsFn = null;
   drags.forEach((d) => d.destroy()); drags = [];
   rigged.forEach((k) => k.destroy()); rigged = [];
+  if (playtime) { playtime.destroy(); playtime = null; }
   if (scene) { scene.destroy(); scene = null; }
   gtls.forEach((t) => t.kill()); gtls = [];
   root.querySelectorAll('*').forEach((n) => gsap.killTweensOf(n));
   playWord.typeLetter = null;
+}
+
+// sprite sheets (public/reader/sprites/<kid>-sheet.png) — optional, preloaded
+// so makeKid can stay synchronous; missing sheets fall back to vector bodies
+export async function loadSpriteSheets() {
+  await Promise.all(KIDS.map((k) => loadSprites(k)));
 }
 
 // Head photos/neck points are live content (Studio editable), not pack data.
@@ -124,6 +134,20 @@ function musicFor(phase) {
   playMusic(phase === 'shelf' || phase === 'grid' ? 'menu' : 'play', cur && cur.pack && cur.pack.id, cur ? cur.wi || 0 : 0);
 }
 
+// ============================================================ classroom
+function enterClassroom() {
+  killPhase();
+  cur = { pack: null, wi: 0 };
+  playtime = phaseClassroom({
+    root, ctx, mk, KIDS,
+    onBack: () => showShelf(),
+    music: () => {
+      setMusicEnabled(!!ctx.modeSettings.music);
+      if (ctx.modeSettings.music) playMusic('play', 'classroom', Math.floor(Math.random() * 7));
+    },
+  });
+}
+
 // ============================================================ pack shelf
 function showShelf(quiet) {
   killPhase();
@@ -135,6 +159,15 @@ function showShelf(quiet) {
     <div class="rd-peeks" id="rd-peeks"></div>
   </div>`;
   const wrap = root.querySelector('#rd-packs');
+  // the classroom: free play with all five kids — always open, no progression
+  const cl = document.createElement('button');
+  cl.className = 'rd-pack rd-pack-classroom';
+  cl.style.setProperty('--pc', '#4f8ef7');
+  cl.innerHTML = `<div class="pk-art">🏫</div>
+    <div class="pk-title">Classroom</div>
+    <div class="pk-clsub">free play!</div>`;
+  cl.addEventListener('click', () => { ctx.playSfx('fanfare'); enterClassroom(); });
+  wrap.appendChild(cl);
   PACKS.forEach((p, i) => {
     const open = isOpen(p);
     const n = p.words.length;
@@ -195,18 +228,7 @@ function showShelf(quiet) {
   }, () => toast('Hold to unlock all packs'));
   root.querySelector('.rd-shelf').appendChild(grown);
 
-  // two kids peeking around the shelf
-  const peeks = root.querySelector('#rd-peeks');
-  [KIDS[0], KIDS[2]].forEach((d, i) => {
-    const k = mk(d);
-    k.el.classList.add('rd-peek');
-    peeks.appendChild(k.el);
-    gsap.set(k.el, { x: 8 + i * (innerWidth - 118), y: -105, scale: 0.62, transformOrigin: '50% 100%' });
-    k.pose('idle');
-    // occasional cheeky bob
-    gsap.to(k.el, { y: -125, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: i * 1.1 });
-  });
-}
+  }
 
 // ============================================================ word grid
 function showGrid(pack) {
@@ -246,6 +268,9 @@ function showGrid(pack) {
 // ============================================================ word puzzle
 // letters[] = { el, ch, slot, placed, tile }
 function playWord(pack, wi, phase) {
+  // scenes-only mode: skip both puzzles, go straight to the story —
+  // goNext chains the next word's scene automatically
+  if (phase === 'word' && ctx.modeSettings.scenesOnly) return phaseStory(pack, wi);
   killPhase();
   cur = { pack, wi };
   const w = pack.words[wi];
@@ -305,6 +330,7 @@ function playWord(pack, wi, phase) {
   });
 
   // letter tiles start parked on their slots, looking assembled
+  let slotRects = [];
   const tiles = letters.map((ch, i) => {
     const t = document.createElement('div');
     t.className = 'rl-tile';
@@ -345,18 +371,27 @@ function playWord(pack, wi, phase) {
       el.style.left = (sr.left - fr.left) + 'px';
       el.style.top = (sr.top - fr.top) + 'px';
     });
+    // cache pristine slot rects in field coords — measuring during gameplay
+    // catches the hover scale-up transition mid-flight and oversizes tiles
+    {
+      const fr = field.getBoundingClientRect();
+      slotRects = slotEls.map((s) => {
+        const sr = s.getBoundingClientRect();
+        return { x: sr.left - fr.left, y: sr.top - fr.top, w: sr.width, h: sr.height };
+      });
+    }
     if (phase === 'word') sayWord(w);
-    T(() => stampede(tiles, w), phase === 'word' ? 1400 : 200);
+    T(() => (pack.id === 'islam' ? gentleIntro() : stampede(tiles, w)), phase === 'word' ? 1400 : 200);
   });
 
   // ---- stampede: kids run THROUGH the letter row; real contact -> impulse
   sim = makeSim();
   simBoundsFn = () => {
     const fr = field.getBoundingClientRect();
-    const sb = slotEls[0].getBoundingClientRect();
-    sim.setBounds({ l: 6, r: fr.width - 6, t: sb.bottom - fr.top + 10,
+    // the whole screen is the physics world: letters can fly up into the slot
+    // row, clatter off letters already locked there, and rain back down
+    sim.setBounds({ l: 6, r: fr.width - 6, t: -fr.top,
       b: Math.min(fr.height - 10, innerHeight * 0.94 - fr.top) });
-    sim.spreadFloor = () => sim.spread();
   };
 
   function spawnKidAt(def, x, y, s = 0.8) {
@@ -377,48 +412,34 @@ function playWord(pack, wi, phase) {
     gsap.to(d, { scale: 3, opacity: 0, duration: 0.5, onComplete: () => d.remove() });
   }
 
-  let tlStamp = null, inputOpened = false, parked = false;
-  // Park the survivors in a deterministic, non-overlapping parking lot.
-  // Physics provides the chaos; this is the guarantee that input never starts
-  // with clumped/rotated/overlapping tiles (especially on narrow screens).
-  function parkLetters() {
-    if (parked) return;
-    parked = true;
-    const live = tiles.filter((t) => !t.placed);
-    if (!live.length) return;
-    const rows = n > 3 ? 2 : 1;
-    const firstRow = Math.ceil(n / rows);
-    const counts = rows === 1 ? [n] : [firstRow, n - firstRow];
-    const fr = field.getBoundingClientRect();
-    const gapX = Math.max(8, Math.min(18, W * 0.012));
-    const gapY = Math.max(8, Math.min(14, H * 0.015));
-    const maxSlotBot = Math.max(...slotEls.map((s) => s.getBoundingClientRect().bottom));
-    const topStart = maxSlotBot - fr.top + 12;
-    const floorY = Math.min(fr.height - 8, innerHeight * 0.94 - fr.top);
-    const totalH = rows * loose + (rows - 1) * gapY;
-    const y0 = Math.max(topStart, floorY - totalH);
-    const ordered = [...live].sort((a, b) =>
-      (parseFloat(a.el.style.left) || 0) - (parseFloat(b.el.style.left) || 0));
-    let li = 0;
-    counts.forEach((count, row) => {
-      if (!count) return;
-      const step = fr.width * 0.88 / count;
-      const span = step * (count - 1);
-      const cx0 = (fr.width - span) / 2;
-      for (let i = 0; i < count && li < ordered.length; i++, li++) {
-        const t = ordered[li];
-        const x = Math.max(6, Math.min(fr.width - loose - 6, cx0 + step * i - loose / 2));
-        const y = y0 + row * (loose + gapY);
-        const rot = rnd(-4, 4);
-        const bod = sim.bodies.find((b) => b.el === t.el);
-        if (bod) { bod.x = x; bod.y = y; bod.a = rot; bod.vx = bod.vy = bod.va = 0; bod.asleep = true; }
-        sim.remove(t.el);
-        gsap.to(t.el, { left: x, top: y, rotation: rot, duration: 0.28, ease: 'power2.out' });
-      }
+  let tlStamp = null, inputOpened = false;
+  // My Deen: no kicking, no stampede — the letters gently peel off the slots
+  // one at a time and float down into the physics world. Calm and respectful.
+  function gentleIntro() {
+    simBoundsFn();
+    inputOpened = true;
+    ctx.playSfx('twinkle');
+    tiles.forEach((t, i) => {
+      T(() => {
+        const r = t.el.getBoundingClientRect(), fr = field.getBoundingClientRect();
+        sim.add(t.el, {
+          x: r.left - fr.left, y: r.top - fr.top,
+          vx: rnd(-40, 40), vy: 0, va: rnd(-1.5, 1.5),
+        });
+      }, 350 + i * 170);
     });
+    sim.onSettled(finishOpen);
+    T(finishOpen, tiles.length * 170 + 3200); // never leave input closed
   }
+
   function finishOpen() {
-    parkLetters();
+    // stampede kids have done their job — clear them out so they don't
+    // linger frozen in mid-air around the puzzle
+    rigged.forEach((k) => {
+      if (!k.el || !field.contains(k.el)) return;
+      gsap.to(k.el, { opacity: 0, duration: 0.35, onComplete: () => k.destroy() });
+    });
+    field.classList.add('live');
     inputReady = true;
     T(() => { window.__readerInputReady = true; }, 350);
     armHint();
@@ -426,9 +447,8 @@ function playWord(pack, wi, phase) {
   function openInput() {
     if (inputOpened) return;
     inputOpened = true;
-    sim.homes();
     sim.onSettled(finishOpen);
-    T(finishOpen, 2200); // never let a physics edge case keep input closed
+    T(finishOpen, 3200); // never let a physics edge case keep input closed
   }
 
   function stampede() {
@@ -441,11 +461,12 @@ function playWord(pack, wi, phase) {
     const letterX = tiles.map((t) => (parseFloat(t.el.style.left) || 0) + tile / 2);
     const hit = new Set();
     tlStamp = gsap.timeline();
+    tlStamp.timeScale(0.6); // leisurely chaos — kids readable, not a blur
     gtls.push(tlStamp);
     const pick = kidPicks();
     const v = Math.floor(Math.random() * 6);
     ctx.playSfx('whoosh');
-    ctx.playSfx('giggle');
+    ctx.playSfx('giggle', { overlay: true });
 
     const knock = (t, dirX, pow = 1) => {
       const i = tiles.indexOf(t);
@@ -458,14 +479,14 @@ function playWord(pack, wi, phase) {
       const side = cx < fr.width / 2 ? -1 : 1; // left-half letters fly left, right-half right
       sim.add(t.el, {
         x: r.left - fr2.left, y: r.top - fr2.top, r: loose * 0.46,
-        vx: (side * rnd(500, 950) + dirX * rnd(120, 380)) * pow,
-        vy: -rnd(480, 950) * pow, va: rnd(-10, 10),
+        vx: (side * rnd(320, 620) + dirX * rnd(90, 260)) * pow,
+        vy: -rnd(340, 620) * pow, va: rnd(-4, 4),
       });
       const inn = t.el.firstChild;
       inn.classList.remove('scared');
       gsap.fromTo(inn, { scaleY: 0.55, scaleX: 1.3 }, { scaleY: 1, scaleX: 1, duration: 0.35, ease: 'back.out(2.5)' });
       dust(r.left - fr2.left + tile / 2, rowBot - 6);
-      ctx.playSfx('bonk');
+      ctx.playSfx('bonk', { overlay: true });
     };
     // front = the sweeper's leading edge; a letter is hit the moment it's reached
     const sweeper = (frontX, dirX = 1, pow = 1) => {
@@ -605,10 +626,17 @@ function playWord(pack, wi, phase) {
     t.el.addEventListener('click', () => {
       if (!inputReady || t.placed) return;
       ctx.audio();
-      sim.hop(t.el);
+      if (sim.bodies.some((b) => b.el === t.el)) sim.hop(t.el);
+      else if (!t.el.classList.contains('held')) {
+        // parked tiles aren't in the physics world — hop them visually
+        gsap.fromTo(t.el, { yPercent: 0 }, { yPercent: -34, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
+      }
       talk(t.el);
       babbleLetter(t.ch);
     });
+    const stopBabble = () => { clearTimeout(t.babbleT); t.babbleT = null; };
+    t.el.addEventListener('pointerup', stopBabble);
+    t.el.addEventListener('pointercancel', stopBabble);
     const d = makeDraggable(t.el, {
       dropAnywhere: true, centreSnap: 0.6, padRatio: 0.35,
       zones: () => slotEls.filter((s) => !s.classList.contains('filled')),
@@ -619,25 +647,29 @@ function playWord(pack, wi, phase) {
         sim.grab(t.el);
         t.el.classList.add('held');
         talk(t.el);
-        clearInterval(babbleT);
+        stopBabble();
         babbleLetter(t.ch);
-        babbleT = setInterval(() => babbleLetter(t.ch), 1300);
+        const again = () => { if (!voiceBusy()) babbleLetter(t.ch); t.babbleT = T(again, 1500); };
+        t.babbleT = T(again, 1500); // T() chain — killed automatically on phase exit
         poke();
       },
       onMove: (el, x, y, zone) => {
         slotEls.forEach((s) => s.classList.toggle('hover', s === zone && s.dataset.ch === t.ch));
+        // the held tile is a physical plough: it shoves loose letters aside
+        const fr = field.getBoundingClientRect();
+        sim.moveHeld(el, x - fr.left, y - fr.top);
       },
       onDrop: (el, zone, vel) => {
-        clearInterval(babbleT); babbleT = null;
+        clearTimeout(t.babbleT); t.babbleT = null;
         t.el.classList.remove('held');
         slotEls.forEach((s) => s.classList.remove('hover'));
         if (t.placed) return false;
         if (zone && zone.dataset.ch === t.ch) { lockLetter(t, zone); return true; }
-        // released anywhere else: toss it back into the sim with velocity
-        const r = el.getBoundingClientRect(), fr = field.getBoundingClientRect();
-        gsap.set(el, { x: 0, y: 0, rotation: 0 });
-        sim.add(el, { x: r.left - fr.left, y: r.top - fr.top, r: loose * 0.46,
-          vx: vel ? vel.vx : 0, vy: vel ? vel.vy : 0, va: (vel ? vel.vx : 0) * 0.01 });
+        // released anywhere else: hand it back to the physics world with the
+        // throw velocity — the sim owns the transform from here on
+        el.style.transition = 'none';
+        el.style.transform = 'none';
+        sim.drop(el, vel ? vel.vx : 0, vel ? vel.vy : 0);
         wrong++;
         ctx.playSfx('boing');
         if (wrong >= 2) {
@@ -657,15 +689,50 @@ function playWord(pack, wi, phase) {
     sim.remove(t.el);
     slot.classList.add('filled');
     slot.classList.remove('pulse');
-    const sr = slot.getBoundingClientRect();
-    flyFromDrop(t.el, sr.left + sr.width / 2, sr.top + sr.height / 2, { ms: 220 });
-    gsap.to(t.el, { scale: tile / loose, transformOrigin: '50% 50%', duration: 0.22, ease: 'back.out(1.6)' });
+    commitToSlot(t, slot);
     sayLetter(t.ch);
     ctx.playSfx('ding');
+    const sr = slot.getBoundingClientRect();
     const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
     ctx.effects.sparkleBurst(cx, cy, 5);
     t.el.classList.add('placed');
     T(() => checkWordDone(pack, wi, w, tiles), 420);
+  }
+
+  // Permanently seat a tile on its slot: the flight animates real layout
+  // properties (left/top/width/height) — never transforms — so when it ends
+  // the tile simply IS inside the slot. Nothing can spring it back to the
+  // floor, and pointer-events are off so it can't be grabbed again.
+  function commitToSlot(t, slot, instant = false) {
+    const fr = field.getBoundingClientRect();
+    const sr = slotRects[slotEls.indexOf(slot)];
+    if (!sr) return;
+    gsap.killTweensOf(t.el);
+    // pin the current visual position into left/top with no transform first,
+    // so the glide starts exactly where the letter looks right now
+    const r = t.el.getBoundingClientRect();
+    t.el.style.transition = 'none';
+    t.el.style.transform = 'none';
+    t.el.style.left = (r.left - fr.left) + 'px';
+    t.el.style.top = (r.top - fr.top) + 'px';
+    const target = { left: sr.x, top: sr.y };
+    t.el.style.pointerEvents = 'none';
+    const seat = () => {
+      // seated letters become physical fixtures: loose letters bounce and
+      // clatter off them, but they never budge themselves
+      sim.addFixture(t.el, sr.x, sr.y, sr.w, sr.h);
+    };
+    if (instant) {
+      gsap.set(t.el, { left: target.left, top: target.top, width: sr.w, height: sr.h, fontSize: sr.w * 0.62 });
+      seat();
+      return;
+    }
+    gsap.to(t.el, {
+      left: target.left, top: target.top,
+      width: sr.w, height: sr.h, fontSize: sr.w * 0.62,
+      duration: 0.26, ease: 'back.out(1.5)',
+      onComplete: seat,
+    });
   }
 
   // ---------- typing places letters too
@@ -674,18 +741,14 @@ function playWord(pack, wi, phase) {
     const t = tiles.find((x) => !x.placed && x.ch === ch.toLowerCase());
     const slot = slotEls.find((s) => !s.classList.contains('filled') && s.dataset.ch === ch.toLowerCase());
     if (!t || !slot) { ctx.playSfx('boing'); return; }
-    const sr = slot.getBoundingClientRect(), fr = field.getBoundingClientRect();
     sim.remove(t.el);
     t._fly = true;
     t.placed = true;
     slot.classList.add('filled');
-    if (t.drag) t.drag.flyTo(sr.left + sr.width / 2, sr.top + sr.height / 2, () => {
-      t.el.style.left = (sr.left - fr.left) + 'px';
-      t.el.style.top = (sr.top - fr.top) + 'px';
-      t.el.style.transform = 'none';
-    });
+    commitToSlot(t, slot);
     sayLetter(t.ch);
     ctx.playSfx('ding');
+    const sr = slot.getBoundingClientRect();
     ctx.effects.sparkleBurst(sr.left + sr.width / 2, sr.top + sr.height / 2, 5);
     t.el.classList.add('placed');
     T(() => checkWordDone(pack, wi, w, tiles), 500);
@@ -791,51 +854,8 @@ function phaseSentence(pack, wi) {
     const tl = gsap.timeline();
     gtls.push(tl);
     sim = makeSim();
-    let parkedSent = false;
-    // Deterministic parking for sentence tiles too: the physics knockabout is
-    // fun, but the playable state must always be centred, separated and inside
-    // the tray band (never clipped at the left/right edge).
-    function parkChips() {
-      if (parkedSent) return;
-      parkedSent = true;
-      const live = chips.filter((c) => !c.placed);
-      if (!live.length) return;
-      const fr2 = field.getBoundingClientRect();
-      const trayNow = tray.getBoundingClientRect();
-      const maxW = fr2.width * 0.86;
-      const gapX = 16, gapY = 14;
-      const rows = [[]], widths = [0];
-      live.forEach((c) => {
-        const cw = c.el.offsetWidth;
-        let ri = rows.length - 1;
-        const addW = (rows[ri].length ? gapX : 0) + cw;
-        if (widths[ri] + addW > maxW && rows[ri].length) {
-          rows.push([]); widths.push(0); ri++;
-        }
-        rows[ri].push(c);
-        widths[ri] += (rows[ri].length > 1 ? gapX : 0) + cw;
-      });
-      const rowH = Math.max(...live.map((c) => c.el.offsetHeight));
-      const totalH = rows.length * rowH + (rows.length - 1) * gapY;
-      const trayPad = parseFloat(getComputedStyle(tray).paddingBottom) || 0;
-      const y0 = Math.max(sentEl.getBoundingClientRect().bottom - fr2.top + 12,
-        trayNow.bottom - fr2.top - trayPad - totalH - 12);
-      rows.forEach((row, ri) => {
-        const rowW = row.reduce((a, c, i) => a + c.el.offsetWidth + (i ? gapX : 0), 0);
-        let x = (fr2.width - rowW) / 2;
-        row.forEach((c) => {
-          const y = y0 + ri * (rowH + gapY);
-          const rot = rnd(-7, 7);
-          const bod = sim.bodies.find((b) => b.el === c.el);
-          if (bod) { bod.x = x; bod.y = y; bod.a = rot; bod.vx = bod.vy = bod.va = 0; bod.asleep = true; }
-          sim.remove(c.el);
-          gsap.to(c.el, { left: x, top: y, rotation: rot, duration: 0.28, ease: 'power2.out' });
-          x += c.el.offsetWidth + gapX;
-        });
-      });
-    }
     const finishSentenceInput = () => {
-      parkChips();
+      field.classList.add('live');
       inputReady = true;
       armHint();
     };
@@ -843,10 +863,24 @@ function phaseSentence(pack, wi) {
     simBoundsFn = () => {
       const fr2 = field.getBoundingClientRect();
       sim.setBounds({ l: 6, r: fr2.width - 6,
-        t: sentEl.getBoundingClientRect().bottom - fr2.top + 6,
+        t: -fr2.top,
         b: Math.min(fr2.height - 8, Math.max(fr2.height * 0.2, trayR.bottom - fr2.top - 4)) });
     };
     simBoundsFn();
+    if (pack.id === 'islam') {
+      // My Deen: no snatching — the words gently peel off one at a time and
+      // float down into the tray under real gravity
+      ctx.playSfx('twinkle');
+      chips.forEach((c, i) => {
+        T(() => {
+          sim.add(c.el, { x: parseFloat(c.el.style.left), y: parseFloat(c.el.style.top),
+            vx: rnd(-35, 35), vy: 0, va: rnd(-1.5, 1.5) });
+        }, 350 + i * 200);
+      });
+      sim.onSettled(finishSentenceInput);
+      T(finishSentenceInput, chips.length * 200 + 3200);
+    } else {
+    tl.timeScale(0.7); // readable run-through, not a blur
     const chipX = chips.map((c) => (parseFloat(c.el.style.left) || 0) + c.el.offsetWidth / 2);
     const k = mk(rand(KIDS));
     field.appendChild(k.el);
@@ -871,22 +905,23 @@ function phaseSentence(pack, wi) {
           const r = c.el.getBoundingClientRect();
           sim.add(c.el, { x: r.left - fr.left, y: r.top - fr.top,
             r: Math.max(c.el.offsetWidth, c.el.offsetHeight) * 0.44,
-            vx: rnd(500, 900), vy: -rnd(320, 680), va: rnd(-9, 9) });
+            vx: rnd(500, 900), vy: -rnd(320, 680), va: rnd(-4, 4) });
           gsap.fromTo(c.el, { scaleY: 0.6, scaleX: 1.25 }, { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'back.out(2)' });
-          ctx.playSfx('bonk');
+          ctx.playSfx('bonk', { overlay: true });
         });
       },
     }, 0.3)
-      .call(() => { ctx.playSfx('whoosh'); ctx.playSfx('giggle'); }, null, 0.35);
+      .call(() => { ctx.playSfx('whoosh'); ctx.playSfx('giggle', { overlay: true }); }, null, 0.35);
     tl.call(() => {
       chips.forEach((c, i) => {
         if (!grabbed.has(i)) sim.add(c.el, { x: parseFloat(c.el.style.left), y: parseFloat(c.el.style.top),
-          r: Math.max(c.el.offsetWidth, c.el.offsetHeight) * 0.44, vx: rnd(400, 700), vy: -rnd(200, 500), va: rnd(-8, 8) });
+          r: Math.max(c.el.offsetWidth, c.el.offsetHeight) * 0.44, vx: rnd(400, 700), vy: -rnd(200, 500), va: rnd(-4, 4) });
       });
       sim.onSettled(finishSentenceInput);
       T(finishSentenceInput, 2200);
     });
     tl.to({}, { duration: 0.4 });
+    }
 
     function armHint() {
       clearTimeout(hintT);
@@ -919,6 +954,8 @@ function phaseSentence(pack, wi) {
         },
         onMove: (el, x, y, zone) => {
           spans.forEach((s) => s.classList.toggle('hover', s === zone && s.dataset.tok === c.tok));
+          const fr = field.getBoundingClientRect();
+          sim.moveHeld(el, x - fr.left, y - fr.top);
         },
         onDrop: (el, zone, vel) => {
           c.el.classList.remove('held');
@@ -931,6 +968,8 @@ function phaseSentence(pack, wi) {
             zone.classList.remove('blank', 'gone', 'hold');
             zone.textContent = c.el.textContent;
             gsap.set(c.el, { opacity: 0 });
+            c.el.style.pointerEvents = 'none';
+            sim.remove(c.el);
             const r = zone.getBoundingClientRect();
             ctx.effects.sparkleBurst(r.left + r.width / 2, r.top + r.height / 2, 4);
             ctx.playSfx('ding');
@@ -938,12 +977,11 @@ function phaseSentence(pack, wi) {
             if (chips.every((x) => x.placed)) T(() => readAlong(pack, w, spans, () => phaseStory(pack, wi)), 700);
             return true;
           }
-          // released on a wrong blank or empty space: toss it back into the sim
-          const r = el.getBoundingClientRect(), fr = field.getBoundingClientRect();
-          gsap.set(el, { x: 0, y: 0, rotation: 0 });
-          sim.add(el, { x: r.left - fr.left, y: r.top - fr.top,
-            r: Math.max(el.offsetWidth, el.offsetHeight) * 0.44,
-            vx: vel ? vel.vx : 0, vy: vel ? vel.vy : 0, va: (vel ? vel.vx : 0) * 0.01 });
+          // released on a wrong blank or empty space: back to the physics
+          // world with the throw velocity — the sim owns the transform now
+          el.style.transition = 'none';
+          el.style.transform = 'none';
+          sim.drop(el, vel ? vel.vx : 0, vel ? vel.vy : 0);
           ctx.playSfx('boing');
           return true;
         },
@@ -957,10 +995,18 @@ function readAlong(pack, w, spans, next) {
   saySent(pack, w);
   const words = spans;
   const textDurs = words.map((s) => Math.max(2, (s.textContent || s.dataset.tok || '').length));
-  fetch(`audio/${sKey(pack, w)}.m4a`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-    .then((ab) => new Promise((res, rej) => ctx.audio().decodeAudioData(ab, res, rej)))
-    .then((buf) => {
-      const total = buf.duration * 0.92;
+  // duration lookup via a media element — decodeAudioData can't read m4a/AAC
+  // in Chrome, so the karaoke timing silently fell back to fixed per-word ms
+  const clipDur = (url) => new Promise((res, rej) => {
+    const a = new Audio();
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => res(a.duration);
+    a.onerror = () => rej(new Error('no clip'));
+    a.src = url;
+  });
+  clipDur(`audio/${sKey(pack, w)}.m4a`)
+    .then((dur) => {
+      const total = dur * 0.92;
       let acc = 0;
       const sum = textDurs.reduce((a, b) => a + b, 0);
       words.forEach((s, i) => {
@@ -1019,10 +1065,17 @@ function phaseStory(pack, wi) {
       ended = true;
       ctl.hidden = false;
       requestAnimationFrame(fit);
-      gsap.from(ctl.children, { scale: 0, duration: 0.35, stagger: 0.08, ease: 'back.out(2)' });
-      if (ctx.modeSettings.autoNext) {
-        autoT = T(() => goNext(), 8000);
-      }
+      gsap.from(ctl.children, { scale: 0, duration: 0.35, stagger: { each: 0.08 }, ease: 'back.out(2)' });
+      // hand the stage over: props rain in, everything becomes throwable,
+      // kids become bonkable — playtime ends when the user hits next/replay
+      if (playtime) { playtime.destroy(); playtime = null; }
+      T(() => {
+        if (!ended) return;
+        playtime = startPlaytime(stage, {
+          word: w, kids: scene.kids, playSfx: ctx.playSfx,
+          onInteract: () => clearTimeout(autoT),
+        });
+      }, 600);
     });
   };
   const goNext = () => {
@@ -1032,14 +1085,16 @@ function phaseStory(pack, wi) {
     playWord(pack, ni === -1 ? (wi + 1) % pack.words.length : ni, 'word');
   };
   root.querySelector('#rd-next').addEventListener('click', (e) => { e.target.blur(); clearTimeout(autoT); ctx.playSfx('pop'); goNext(); });
-  root.querySelector('#rd-replay').addEventListener('click', (e) => { e.target.blur(); clearTimeout(autoT); ctl.hidden = true; ctx.playSfx('pop'); start(); });
+  root.querySelector('#rd-replay').addEventListener('click', (e) => { e.target.blur(); clearTimeout(autoT); ctl.hidden = true; ctx.playSfx('pop');
+    if (playtime) { playtime.destroy(); playtime = null; }
+    start(); });
   // tapping kids/props after the skit → little reactions
   stage.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.rk');
     if (!el || !scene) return;
     clearTimeout(autoT);
     const k = scene.kids.find((x) => x.el === el);
-    if (k) { k.pose('gasp'); ctx.playSfx(rand(['giggle', 'pop', 'boing'])); T(() => k.pose('idle'), 900); }
+    if (k && (!k._st || k._st === 'idle' || k._st === 'sitting')) { const r = rand(['gasp', 'wave', 'cheer', 'gasp', 'laugh']); k.pose(r); ctx.playSfx(rand(['giggle', 'pop', 'boing'])); T(() => { if (!k._st || k._st === 'idle' || k._st === 'sitting') k.pose('idle'); }, 1100); }
   });
   start();
 }
@@ -1057,17 +1112,17 @@ function phaseComplete(pack) {
     <button class="rd-cbtn next" id="rd-home" aria-label="Back to packs">▶</button>
   </div>`;
   const crowd = root.querySelector('#rd-crowd');
-  const crowdScale = innerWidth < 600 ? 0.42 : (innerHeight < 480 ? 0.45 : 0.72);
+  const crowdScale = innerWidth < 600 ? 0.36 : (innerHeight < 480 ? 0.45 : 0.72);
   // Keep all five bodies inside the safe width and clear of the round next
   // button (the x coordinate is the unscaled rig's left edge; its visual
   // centre stays at x+80 because scaling is anchored at bottom-centre).
-  const leftSafe = innerWidth < 600 ? 30 : 90;
-  const rightSafe = innerWidth < 600 ? 100 : 250;
+  const leftSafe = innerWidth < 600 ? 35 : 90;
+  const rightSafe = innerWidth < 600 ? 130 : 250;
   const step = Math.max(52, (innerWidth - leftSafe - rightSafe) / Math.max(1, KIDS.length - 1));
   KIDS.forEach((d, i) => {
     const k = mk(d);
     crowd.appendChild(k.el);
-    gsap.set(k.el, { x: leftSafe + step * i - 80, y: -285, scale: crowdScale, transformOrigin: '50% 100%' });
+    gsap.set(k.el, { x: leftSafe + step * i - 80, y: innerHeight < 480 ? -245 : -285, scale: crowdScale, transformOrigin: '50% 100%' });
     T(() => k.pose('cheer'), i * 120);
   });
   const trophy = root.querySelector('.rd-trophy');
@@ -1091,9 +1146,13 @@ function phaseComplete(pack) {
       <div class="rd-unlock-t">New pack unlocked!</div>`;
     setArt(un.querySelector('.pk-art'), next.emoji);
     const card = un.querySelector('.unlock-card');
-    gsap.from(card, { y: -innerHeight, rotation: -20, duration: 0.9, ease: 'bounce.out', delay: 1.8 });
+    const cardDrop = gsap.from(card, { y: -innerHeight, rotation: -20, duration: 0.9, ease: 'bounce.out', delay: 1.8 });
+    // As with the shelf, decorative rAF-driven entrances must not leave the
+    // unlock card invisible in throttled/headless browsers.
+    T(() => { cardDrop.kill(); gsap.set(card, { clearProps: 'transform' }); }, 2850);
     const lock = un.querySelector('.pk-lock');
-    gsap.fromTo(lock, { scale: 0 }, { scale: 1.3, duration: 0.4, delay: 2.6, ease: 'back.out(3)', onStart: () => ctx.playSfx('ding') });
+    const lockPop = gsap.fromTo(lock, { scale: 0 }, { scale: 1.3, duration: 0.4, delay: 2.6, ease: 'back.out(3)', onStart: () => ctx.playSfx('ding') });
+    T(() => { lockPop.kill(); gsap.set(lock, { clearProps: 'transform' }); }, 3150);
     ctx.say(`New pack! ${next.title}!`, { queue: true });
   }
   root.querySelector('#rd-home').addEventListener('click', () => { ctx.playSfx('pop'); showShelf(); });
@@ -1116,6 +1175,7 @@ export function enter(rootEl, c) {
   if (hook) {
     const [pid, wslug, ph] = hook.split(':');
     if (ph === 'shelf' || hook === 'shelf') return showShelf();
+    if (hook === 'classroom' || pid === 'classroom') return enterClassroom();
     const p = pack(pid);
     const wi = Math.max(0, p.words.findIndex((w) => slug(w.w) === slug(wslug || '')));
     if (ph === 'grid') return showGrid(p);

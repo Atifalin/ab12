@@ -8,6 +8,180 @@ export const KID_W = 160, KID_H = 260, NECK_Y = 86;
 
 const SKIN = '#e8b48a';
 
+// ---------- sprite mode ----------
+// One sheet per kid: public/reader/sprites/<kid>-sheet.png, a 3x3 grid:
+//   row1: idle, run-a, run-b   row2: cheer, faint, wave   row3: carry, sit, laugh
+// At load the sheet is sliced on a canvas and each cell trimmed of transparent
+// margins, so the model's grid doesn't need to be pixel-perfect. Falls back to
+// the vector paper-doll when no sheet exists. sprites.json beside the sheet can
+// override per-pose neck points later: { poses: { idle: { neck:[x,y] } } }.
+const SHEET_ORDER = ['idle', 'run-a', 'run-b', 'cheer', 'faint', 'wave', 'carry', 'sit', 'laugh'];
+const spriteCache = new Map(); // kidId -> null | { frames: {pose: {img,neck}} }
+
+function keyWhiteBg(c) {
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const sw = c.width, sh = c.height;
+  const img = g.getImageData(0, 0, sw, sh);
+  const d = img.data;
+  const cornerOpaque = d[3] > 200 && d[0] > 225 && d[1] > 225 && d[2] > 225;
+  if (!cornerOpaque) return; // already transparent or a coloured backdrop — leave it
+  const isWhite = (i) => d[i] > 228 && d[i + 1] > 228 && d[i + 2] > 228 && d[i + 3] > 40;
+  const seen = new Uint8Array(sw * sh);
+  const stack = [];
+  for (let x = 0; x < sw; x++) { stack.push(x, (sh - 1) * sw + x); }
+  for (let y = 0; y < sh; y++) { stack.push(y * sw, y * sw + sw - 1); }
+  while (stack.length) {
+    const idx = stack.pop();
+    if (seen[idx]) continue;
+    seen[idx] = 1;
+    const i = idx * 4;
+    if (!isWhite(i)) continue;
+    d[i + 3] = 0;
+    const x = idx % sw, y = (idx / sw) | 0;
+    if (x > 0) stack.push(idx - 1);
+    if (x < sw - 1) stack.push(idx + 1);
+    if (y > 0) stack.push(idx - sw);
+    if (y < sh - 1) stack.push(idx + sw);
+  }
+  g.putImageData(img, 0, 0);
+}
+
+function trimCell(src, sx, sy, sw, sh) {
+  const c = document.createElement('canvas');
+  c.width = sw; c.height = sh;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+  keyWhiteBg(c);
+  const d = g.getImageData(0, 0, sw, sh).data;
+  let x0 = sw, x1 = 0, y0 = sh, y1 = 0, found = false;
+  for (let y = 0; y < sh; y += 2) {
+    for (let x = 0; x < sw; x += 2) {
+      if (d[(y * sw + x) * 4 + 3] > 24) {
+        found = true;
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (!found) return null;
+  const pad = 6;
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+  x1 = Math.min(sw - 1, x1 + pad); y1 = Math.min(sh - 1, y1 + pad);
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const out = document.createElement('canvas');
+  out.width = w; out.height = h;
+  out.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  return out;
+}
+
+export function loadSprites(def) {
+  if (spriteCache.has(def.id)) return Promise.resolve(spriteCache.get(def.id));
+  const done = (entry) => { spriteCache.set(def.id, entry); return entry; };
+  return new Promise((resolve) => {
+    const probe = new Image();
+    probe.onload = () => {
+      const frames = {};
+      const W = probe.naturalWidth, H = probe.naturalHeight;
+      // blob segmentation: poses are separated by transparent gaps, so each is
+      // a connected region. scan at half res for speed + small-gap bridging,
+      // merge nearby boxes (floating hands/doodads belong to their pose)
+      const scan = document.createElement('canvas');
+      scan.width = W; scan.height = H;
+      const sg = scan.getContext('2d', { willReadFrequently: true });
+      sg.drawImage(probe, 0, 0);
+      const data = sg.getImageData(0, 0, W, H).data;
+      const DS = 2, dw = Math.ceil(W / DS), dh = Math.ceil(H / DS);
+      const mask = new Uint8Array(dw * dh);
+      for (let y = 0; y < dh; y++) {
+        for (let x = 0; x < dw; x++) {
+          // a downsampled texel is opaque if any of its 2x2 texels are
+          let a = 0;
+          for (let yy = 0; yy < DS && !a; yy++) {
+            for (let xx = 0; xx < DS && !a; xx++) {
+              const px = Math.min(W - 1, x * DS + xx), py = Math.min(H - 1, y * DS + yy);
+              if (data[(py * W + px) * 4 + 3] > 24) a = 1;
+            }
+          }
+          mask[y * dw + x] = a;
+        }
+      }
+      // connected components, 4-connectivity
+      const comp = new Int32Array(dw * dh).fill(-1);
+      const boxes = [];
+      const stack = [];
+      for (let i = 0; i < dw * dh; i++) {
+        if (!mask[i] || comp[i] >= 0) continue;
+        const id = boxes.length;
+        let x0 = dw, x1 = 0, y0 = dh, y1 = 0, area = 0;
+        stack.push(i);
+        comp[i] = id;
+        while (stack.length) {
+          const c = stack.pop();
+          const cx = c % dw, cy = (c / dw) | 0;
+          area++;
+          if (cx < x0) x0 = cx; if (cx > x1) x1 = cx;
+          if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+          const nb = [c - 1, c + 1, c - dw, c + dw];
+          for (const n of nb) {
+            if (n < 0 || n >= dw * dh || comp[n] >= 0 || !mask[n]) continue;
+            if ((n % dw === 0 && c % dw === dw - 1) || (c % dw === 0 && n % dw === dw - 1)) continue;
+            comp[n] = id;
+            stack.push(n);
+          }
+        }
+        boxes.push({ x0: x0 * DS, y0: y0 * DS, x1: (x1 + 1) * DS, y1: (y1 + 1) * DS, area });
+      }
+      // merge boxes that overlap when inflated (a floating hand near its body)
+      const inflated = (b, pad) => ({ x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad });
+      const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+      let merged = true;
+      const pad = Math.round(W * 0.02);
+      while (merged) {
+        merged = false;
+        for (let i = 0; i < boxes.length && !merged; i++) {
+          for (let j = i + 1; j < boxes.length && !merged; j++) {
+            if (overlap(inflated(boxes[i], pad), inflated(boxes[j], pad))) {
+              const a = boxes[i], b = boxes[j];
+              a.x0 = Math.min(a.x0, b.x0); a.y0 = Math.min(a.y0, b.y0);
+              a.x1 = Math.max(a.x1, b.x1); a.y1 = Math.max(a.y1, b.y1);
+              a.area += b.area;
+              boxes.splice(j, 1);
+              merged = true;
+            }
+          }
+        }
+      }
+      // keep the 9 biggest, sort reading order (rows then columns)
+      boxes.sort((a, b) => b.area - a.area);
+      const nine = boxes.slice(0, 9);
+      nine.sort((a, b) => {
+        const rowA = Math.round((a.y0 + a.y1) / 2 / (H / 3));
+        const rowB = Math.round((b.y0 + b.y1) / 2 / (H / 3));
+        if (rowA !== rowB) return rowA - rowB;
+        return (a.x0 + a.x1) - (b.x0 + b.x1);
+      });
+      if (nine.length === 9) {
+        nine.forEach((b, i) => {
+          const cell = trimCell(probe, Math.max(0, b.x0 - 4), Math.max(0, b.y0 - 4),
+            Math.min(W, b.x1 + 4) - Math.max(0, b.x0 - 4), Math.min(H, b.y1 + 4) - Math.max(0, b.y0 - 4));
+          if (cell) frames[SHEET_ORDER[i]] = { img: cell, neck: null };
+        });
+      } else {
+        // fallback: rigid thirds if segmentation fails
+        const cw = Math.floor(W / 3), ch = Math.floor(H / 3);
+        SHEET_ORDER.forEach((pose, i) => {
+          const cell = trimCell(probe, (i % 3) * cw, Math.floor(i / 3) * ch, cw, ch);
+          if (cell) frames[pose] = { img: cell, neck: null };
+        });
+      }
+      const cellH = H / 3; // uniform scale reference either way
+      resolve(done(frames.idle ? { frames, cellW: W / 3, cellH } : null));
+    };
+    probe.onerror = () => resolve(done(null));
+    probe.src = `reader/sprites/${def.id}-sheet.png`;
+  });
+}
+
 export function makeKid(def) {
   const el = document.createElement('div');
   el.className = 'rk rk-' + def.id;
@@ -15,12 +189,23 @@ export function makeKid(def) {
   el.style.setProperty('--kc', def.color);
   el.style.setProperty('--skin', SKIN);
   const headFile = Object.prototype.hasOwnProperty.call(def, 'file') ? def.file : def.head;
-  el.innerHTML = kidBodySvg(def.id) + `
+  el.innerHTML = `<div class="rk-in">` + kidBodySvg(def.id) + `
     <div class="rk-head">${headFile
       ? `<img src="reader/heads/${headFile}" alt="${def.name}" draggable="false">`
-      : kidHeadSvg(def.id)}<div class="rk-prop"></div></div>`;
+      : kidHeadSvg(def.id)}<div class="rk-prop"></div></div></div>`;
+  const sp = spriteCache.get(def.id);
+  let spriteCv = null, spriteG = null, spriteBox = null;
+  if (sp && sp.frames.idle) {
+    el.querySelector('.rk-body').style.display = 'none';
+    spriteCv = document.createElement('canvas');
+    spriteCv.className = 'rk-sprite';
+    spriteCv.width = 320; spriteCv.height = 520;
+    spriteG = spriteCv.getContext('2d');
+    el.querySelector('.rk-in').insertBefore(spriteCv, el.querySelector('.rk-head'));
+  }
   const k = {
     el, def,
+    inner: el.querySelector('.rk-in'),
     head: el.querySelector('.rk-head'),
     torso: el.querySelector('.rk-torso'),
     prop: el.querySelector('.rk-prop'),
@@ -30,7 +215,7 @@ export function makeKid(def) {
     legs: [el.querySelector('.rk-legL'), el.querySelector('.rk-legR')],
     _pose: null,
   };
-  const parts = () => [k.el, k.head, k.torso, k.prop, k.shadow, k.tail, ...k.arms, ...k.legs];
+  const parts = () => [k.el, k.inner, k.head, k.torso, k.prop, k.shadow, k.tail, ...k.arms, ...k.legs];
   // limb groups rotate around their joint pivots (SVG user units)
   gsap.set(k.arms[0], { svgOrigin: PIVOT.armL });
   gsap.set(k.arms[1], { svgOrigin: PIVOT.armR });
@@ -43,7 +228,7 @@ export function makeKid(def) {
   let img = k.head.querySelector('img');
   const neck = Array.isArray(def.neck) && def.neck.length === 2 ? def.neck : [0.5, 0.92];
   const zoom = Number.isFinite(+def.scale) ? Math.max(0.5, Math.min(1.8, +def.scale)) : 1;
-  const place = () => {
+  let place = () => {
     const cartoon = !img;
     const ar = cartoon ? 1 : (img.naturalWidth / (img.naturalHeight || 1) || 0.85);
     const hw = 118 * zoom, hh = hw / ar;
@@ -63,6 +248,53 @@ export function makeKid(def) {
     }, { once: true });
   }
 
+  // ---- sprite mode: draw a pose frame into the canvas, fit by height ----
+  // canvas is 2x the 160x260 rig box; frames are bottom-aligned, centred.
+  const drawFrame = (pose) => {
+    if (!spriteG) return;
+    const fr = sp.frames[pose] || sp.frames.idle;
+    if (!fr) return;
+    const iw = fr.img.width, ih = fr.img.height;
+    const scale = 460 / sp.cellH; // same sheet cell height -> same kid size in every frame
+    const w = iw * scale, h = ih * scale;
+    const ox = (320 - w) / 2, oy = 520 - h;
+    spriteG.clearRect(0, 0, 320, 520);
+    spriteG.drawImage(fr.img, ox, oy, w, h);
+    spriteBox = { ox, oy, w, h }; // canvas units (2x rig units)
+    placeSpriteHead();
+  };
+  // photo head over the sprite's cartoon head. Defaults are guesses until real
+  // sheets land — sprites.json per-pose neck overrides come after art passes.
+  const placeSpriteHead = () => {
+    if (!spriteBox) return;
+    const neckF = [0.5, 0.30]; // fraction of the drawn sprite box (x, y-from-top)
+    const cx = (spriteBox.ox + spriteBox.w * neckF[0]) / 2; // rig units
+    const ny = (spriteBox.oy + spriteBox.h * neckF[1]) / 2;
+    const hw = (spriteBox.w / 2) * 0.62 * zoom;
+    const ar = img && img.naturalWidth ? (img.naturalWidth / (img.naturalHeight || 1)) : 1;
+    const hh = hw / (ar || 0.85);
+    k.head.style.width = hw + 'px';
+    k.head.style.height = hh + 'px';
+    k.head.style.left = (cx - hw * neck[0]) + 'px';
+    k.head.style.top = (ny + 4 - hh * neck[1]) + 'px';
+  };
+  if (spriteG) {
+    k.head.style.display = 'none'; // the sheet art already has the face in-costume
+    drawFrame('idle');
+    let lastX = 0, facingInit = false;
+    const faceTick = () => {
+      const x = +gsap.getProperty(k.el, 'x') || 0;
+      if (!facingInit) { lastX = x; facingInit = true; return; }
+      const dx = x - lastX;
+      if (Math.abs(dx) > 1.2) {
+        gsap.set(k.inner, { scaleX: dx < 0 ? -1 : 1, transformOrigin: '50% 50%' });
+        lastX = x;
+      }
+    };
+    gsap.ticker.add(faceTick);
+    k._faceTick = faceTick;
+  }
+
   k.reset = () => {
     if (k._pose) { k._pose.kill(); k._pose = null; }
     // keep the caller-set position/scale — poses only own limbs/head/bob
@@ -78,6 +310,51 @@ export function makeKid(def) {
     gsap.set(k.legs, { rotation: 0 });
   };
 
+  // sprite-mode poses: swap frames, drive liveliness with whole-body motion
+  const spritePose = (name, t, bob) => {
+    const frame = { idle: 'idle', run: 'run-a', cheer: 'cheer', laugh: 'laugh', wave: 'wave',
+      carry: 'carry', sit: 'sit', faint: 'faint', gasp: 'idle', handsUp: 'carry', tiptoe: 'run-a', strut: 'run-a' }[name] || 'idle';
+    drawFrame(frame);
+    switch (name) {
+      case 'run': {
+        let flip = false;
+        t.to({}, { duration: 0.13, repeat: -1, onRepeat: () => { flip = !flip; drawFrame(flip ? 'run-b' : 'run-a'); } }, 0);
+        bob(9, { duration: 0.13, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        t.to(k.head, { rotation: -5, duration: 0.2 }, 0);
+        break;
+      }
+      case 'cheer':
+        bob(38, { duration: 0.3, ease: 'power2.out', yoyo: true, repeat: -1, repeatDelay: 0.12 }, 0.1);
+        break;
+      case 'laugh':
+        t.to(k.el, { rotation: 4, duration: 0.12, yoyo: true, repeat: -1, ease: 'sine.inOut', transformOrigin: '50% 95%' }, 0);
+        bob(8, { duration: 0.12, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        break;
+      case 'wave': case 'carry': case 'handsUp':
+        bob(4, { duration: 0.5, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        break;
+      case 'strut': case 'tiptoe': {
+        let flip = false;
+        t.to({}, { duration: 0.3, repeat: -1, onRepeat: () => { flip = !flip; drawFrame(flip ? 'run-b' : 'run-a'); } }, 0);
+        bob(10, { duration: 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        break;
+      }
+      case 'gasp': {
+        t.to(k.inner, { y: '-=22', duration: 0.15, ease: 'power2.out' })
+         .to(k.head, { scale: 1.25, duration: 0.15, transformOrigin: '50% 80%' }, 0)
+         .to(k.inner, { y: '+=22', duration: 0.25, ease: 'bounce.out' })
+         .to(k.head, { scale: 1, duration: 0.25 }, '<');
+        break;
+      }
+      case 'faint':
+        break; // the frame says it all
+      default: // idle, sit
+        bob(5, { duration: 0.55, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        t.to(k.head, { rotation: 3.5, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 0);
+        break;
+    }
+  };
+
   // pose(name, dur) — starts a looping or one-shot pose timeline
   k.pose = (name, opt = {}) => {
     k.reset();
@@ -85,10 +362,11 @@ export function makeKid(def) {
     k._pose = t;
     // bob(): move the kid AND counter-move the shadow so it never hops
     const bob = (dy, vars, pos = 0) => {
-      t.to(k.el, { y: `-=${dy}`, ...vars }, pos);
+      t.to(k.inner, { y: `-=${dy}`, ...vars }, pos);
       if (k.shadow) t.to(k.shadow, { y: `+=${dy}`, ...vars }, pos);
       return t;
     };
+    if (spriteG) { spritePose(name, t, bob); return t; }
     switch (name) {
       case 'idle': {
         const amp = opt.amp ?? 5;
@@ -155,17 +433,16 @@ export function makeKid(def) {
       case 'sit': {
         t.to(k.legs[0], { rotation: -78, duration: 0.3, ease: 'power2.out' }, 0)
          .to(k.legs[1], { rotation: 78, duration: 0.3, ease: 'power2.out' }, 0)
-         .to(k.el, { y: '+=46', duration: 0.3, ease: 'power2.out' }, 0)
+         .to(k.inner, { y: '+=46', duration: 0.3, ease: 'power2.out' }, 0)
          .to(k.shadow, { y: '-=46', duration: 0.3, ease: 'power2.out' }, 0)
          .to(k.head, { rotation: 3, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' }, 0);
         break;
       }
       case 'gasp': {
-        const sc = +gsap.getProperty(k.el, 'scaleX') || 1;
-        t.to(k.el, { y: '-=22', scale: sc * 1.1, duration: 0.15, ease: 'power2.out' })
-         .to(k.head, { rotation: -8, duration: 0.15 }, '<')
-         .to(k.el, { y: '+=22', scale: sc, duration: 0.25, ease: 'bounce.out' })
-         .to(k.head, { rotation: 0, duration: 0.25 }, '<');
+        t.to(k.inner, { y: '-=22', duration: 0.15, ease: 'power2.out' })
+         .to(k.head, { rotation: -8, scale: 1.25, duration: 0.15, transformOrigin: '50% 80%' }, '<')
+         .to(k.inner, { y: '+=22', duration: 0.25, ease: 'bounce.out' })
+         .to(k.head, { rotation: 0, scale: 1, duration: 0.25 }, '<');
         break;
       }
       case 'faint': {
@@ -194,6 +471,6 @@ export function makeKid(def) {
     if (!name) return;
     k.prop.className = 'rk-prop prop-' + name;
   };
-  k.destroy = () => { k.reset(); el.remove(); };
+  k.destroy = () => { if (k._faceTick) gsap.ticker.remove(k._faceTick); k.reset(); el.remove(); };
   return k;
 }

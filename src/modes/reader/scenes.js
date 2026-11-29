@@ -30,7 +30,7 @@ export function playSample(name) {
     return;
   }
   const p = fetch(url).then((r) => r.arrayBuffer())
-    .then((ab) => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)))
+    .then((ab) => ac.decodeAudioData(ab))
     .then((buf) => { sbuf.set(url, buf); return buf; })
     .catch(() => null);
   sbuf.set(url, p);
@@ -321,7 +321,7 @@ const GAGS = {
     const k = kids[0], watcher = kids[1];
     gsap.set(item, { x: 800, y: FLOOR - 260, scale: 1.3 });
     gsap.set(k.el, { x: 640, y: FLOOR - 260 });
-    if (watcher) gsap.set(watcher.el, { x: 1080, y: FLOOR - 260 });
+    if (watcher) gsap.set(watcher.el, { x: 900, y: FLOOR - 260 });
     tl.call(() => k.pose('idle'), null, 0)
       .call(() => watcher && watcher.pose('wave'), null, 0)
       .to(item, { y: '+=16', duration: 0.12, yoyo: true, repeat: 5, onStart: () => env.playSfx('vroom') }, 0.7)

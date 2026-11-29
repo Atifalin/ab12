@@ -1122,3 +1122,12 @@ rl_w	W — "wuh! wuh! wuh!"
 rl_x	X — "ks! ks! ks!"
 rl_y	Y — "yuh! yuh! yuh!"
 rl_z	Z — "zzz! zzz! zzz!"
+rsfx_giggle	Hehehe! Hahaha! That tickles!
+rsfx_laugh	Hahahaha! That is so funny!
+rsfx_gasp	Whoa! Ohhh! You almost got me!
+rsfx_faint	Owww! I am seeing stars!
+rsfx_crunch	Crunch crunch crunch! Yummy yummy!
+rsfx_burp	Burrrp! Excuse me!
+rsfx_cheer	Wheeeee! Look at me fly!
+rsfx_twinkle	Oooh! Sparkly shiny star!
+rsfx_whoosh	Whoosh! Catch me if you can!

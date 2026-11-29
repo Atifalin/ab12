@@ -24,6 +24,7 @@ export default {
       options: [{ value: 'sounds', label: 'Sounds' }, { value: 'names', label: 'Names' }] },
     { key: 'autoNext', label: 'Auto next word', type: 'toggle', default: true },
     { key: 'unlockAll', label: 'Unlock all packs', type: 'toggle', default: false },
+    { key: 'scenesOnly', label: 'Scenes only (skip puzzles)', type: 'toggle', default: false },
   ],
 
   mount(el, ctx) {
@@ -36,7 +37,7 @@ export default {
     const mod = await import('./game.js');
     if (!this._el) return;
     G = mod;
-    await Promise.all([mod.loadMusic(), mod.loadHeads()]);
+    await Promise.all([mod.loadMusic(), mod.loadHeads(), mod.loadSpriteSheets()]);
     mod.enter(this._el.querySelector('#rd-root'), this._ctx);
   },
 
