@@ -245,26 +245,41 @@ const SHEET_V = '?v=2'; // bump to bust stale caches (phones cached 1x1 placehol
 const probeCache = new Map(); // url -> Promise<bool> existence only
 function probeSheet(url) {
   if (probeCache.has(url)) return probeCache.get(url);
-  const pr = new Promise((resolve) => {
-    const img = new Image();
-    const done = (ok) => { img.src = ''; resolve(ok); };
-    img.onload = () => done(img.naturalWidth >= 100);
-    img.onerror = () => done(false);
-    img.src = url;
-  });
+  // HEAD-only existence probe: Image-based probes download the entire file,
+  // which defeats lazy loading (every costume got fetched at mode entry).
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  const pr = fetch(url, { method: 'HEAD', signal: ctrl.signal })
+    .then((r) => {
+      clearTimeout(timer);
+      // tiny files are 1x1 placeholders — treat as missing so they stay inert
+      const len = +(r.headers.get('content-length') || 0);
+      return r.ok && len > 500;
+    })
+    .catch(() => { clearTimeout(timer); return false; });
   probeCache.set(url, pr);
   return pr;
 }
-const sheetUrl = (def, key) => (key === 'base'
-  ? `reader/sprites/${def.id}-sheet.png`
-  : `reader/sprites/${def.id}-${key}-sheet.png`) + SHEET_V;
+const sheetPath = (def, key, ext) => (key === 'base'
+  ? `reader/sprites/${def.id}-sheet.${ext}`
+  : `reader/sprites/${def.id}-${key}-sheet.${ext}`) + SHEET_V;
+const sheetUrlCache = new Map();
+// webp first (much smaller); png fallback so freshly-dropped art works pre-optimization
+function sheetUrl(def, key) {
+  const ck = def.id + ':' + key;
+  if (sheetUrlCache.has(ck)) return Promise.resolve(sheetUrlCache.get(ck));
+  const pr = probeSheet(sheetPath(def, key, 'webp')).then((ok) =>
+    ok ? sheetPath(def, key, 'webp') : sheetPath(def, key, 'png'));
+  sheetUrlCache.set(ck, pr);
+  return pr;
+}
 
 // process a costume into memory on demand (picker selection, superstar scenes)
 export function ensureCostume(def, key) {
   const entry = spriteCache.get(def.id);
   if (!entry || !entry.avail.includes(key)) return Promise.resolve(null);
   if (entry.sheets[key]) return Promise.resolve(entry.sheets[key]);
-  return loadSheet(sheetUrl(def, key)).then((data) => {
+  return sheetUrl(def, key).then((url) => loadSheet(url)).then((data) => {
     if (data) entry.sheets[key] = data;
     return data;
   });
@@ -272,7 +287,9 @@ export function ensureCostume(def, key) {
 
 export function loadSprites(def) {
   const keys = ['base'].concat(COSTUMES[def.id] || []);
-  return Promise.all(keys.map((k) => probeSheet(sheetUrl(def, k)))).then((oks) => {
+  const exists = (k) => probeSheet(sheetPath(def, k, 'webp'))
+    .then((w) => w || probeSheet(sheetPath(def, k, 'png')));
+  return Promise.all(keys.map(exists)).then((oks) => {
     const avail = keys.filter((k, i) => oks[i]);
     const pref = costumePref(def.id);
     const pick = (pref && avail.includes(pref)) ? pref
@@ -280,10 +297,7 @@ export function loadSprites(def) {
     const entry = { sheets: {}, avail, pick };
     spriteCache.set(def.id, entry);
     if (!pick) return entry;
-    return loadSheet(sheetUrl(def, pick)).then((data) => {
-      if (data) entry.sheets[pick] = data;
-      return entry;
-    });
+    return ensureCostume(def, pick).then(() => entry);
   });
 }
 

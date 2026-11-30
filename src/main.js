@@ -13,6 +13,14 @@ import { initSettingsPanel } from './core/settingsPanel.js';
 import { trackSession } from './core/analytics.js';
 
 initScreens(MODES);
+
+// warm the big mode chunks in idle time so mode entry is instant
+if ('requestIdleCallback' in window) {
+  requestIdleCallback(() => import('./modes/reader/game.js'), { timeout: 8000 });
+  requestIdleCallback(() => import('./modes/playrooms/playrooms.js'), { timeout: 12000 });
+} else {
+  setTimeout(() => { import('./modes/reader/game.js'); import('./modes/playrooms/playrooms.js'); }, 6000);
+}
 initKeyboard();
 initHome(MODES);
 initSettingsPanel(MODES);

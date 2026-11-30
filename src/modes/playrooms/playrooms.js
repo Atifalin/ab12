@@ -411,7 +411,7 @@ export function playroomsEnter(rootEl, ctx) {
     const target = left && !right ? 13 : right && !left ? -13 : 0;
     const cur = +gsap.getProperty(plank, 'rotation') || 0;
     if (Math.abs(target - cur) > 1) {
-      gsap.to(plank, { rotation: target, duration: 0.7, ease: 'elastic.out(1.1, 0.5)' });
+      gsap.to(plank, { rotation: target, duration: 0.7, ease: 'elastic.out(1.1, 0.5)', overwrite: 'auto' });
       ctx.playSfx('boing', { overlay: true });
     }
     [-1, 1].forEach((side) => {
@@ -421,7 +421,7 @@ export function playroomsEnter(rootEl, ctx) {
       const drop = Math.max(0, Math.sin((tilt * Math.PI) / 180) * sw.half);
       gsap.to(k.el, {
         x: seatX(side) - 80, y: sw.plankY - 260 + 8 + drop,
-        duration: 0.6, ease: 'elastic.out(1.1, 0.5)',
+        duration: 0.6, ease: 'elastic.out(1.1, 0.5)', overwrite: 'auto',
       });
     });
   }
