@@ -8,11 +8,17 @@
 /* chrome: back button, room picker, camera */
 .pr-chrome { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 .pr-back { position: absolute; left: 14px; top: 14px; pointer-events: auto; }
-.pr-picker { position: absolute; top: 10px; left: 50%; transform: translateX(-62%);
-  display: flex; gap: 8px; pointer-events: auto; }
+.pr-picker { position: absolute; top: 10px; left: 56px; right: 56px;
+  display: flex; gap: 8px; pointer-events: auto; justify-content: center;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.pr-picker::-webkit-scrollbar { display: none; }
 .pr-room-btn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7);
   background: rgba(255,255,255,.55); font-size: 26px; cursor: pointer; transition: transform .12s;
-  display: flex; align-items: center; justify-content: center; }
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+@media (max-width: 700px) {
+  .pr-room-btn { width: 42px; height: 42px; font-size: 21px; border-width: 2px; }
+  .pr-picker { left: 8px; right: 8px; justify-content: flex-start; }
+}
 .pr-room-btn.sel { background: #ffd94a; transform: scale(1.14); border-color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
 .pr-cam { position: absolute; right: 14px; bottom: 14px; width: 56px; height: 56px; border-radius: 50%;
   border: 3px solid #fff; background: rgba(255,255,255,.75); font-size: 28px; cursor: pointer; pointer-events: auto; }

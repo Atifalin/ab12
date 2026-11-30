@@ -77,10 +77,16 @@ function trimCell(src, sx, sy, sw, sh) {
   const pad = 6;
   x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
   x1 = Math.min(sw - 1, x1 + pad); y1 = Math.min(sh - 1, y1 + pad);
-  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  let w = x1 - x0 + 1, h = y1 - y0 + 1;
+  // memory cap: frames never render larger than ~560px on any screen —
+  // the raw sheets are 3-4x that, so this cuts sprite RAM roughly 4-6x
+  const scale = Math.min(1, 560 / Math.max(w, h));
   const out = document.createElement('canvas');
-  out.width = w; out.height = h;
-  out.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  out.width = Math.max(2, Math.round(w * scale));
+  out.height = Math.max(2, Math.round(h * scale));
+  const og = out.getContext('2d');
+  og.imageSmoothingQuality = 'high';
+  og.drawImage(c, x0, y0, w, h, 0, 0, out.width, out.height);
   return out;
 }
 
@@ -98,23 +104,15 @@ function loadSheet(url) {
       // a connected region. scan at half res for speed + small-gap bridging,
       // merge nearby boxes (floating hands/doodads belong to their pose)
       const scan = document.createElement('canvas');
-      scan.width = W; scan.height = H;
-      const sg = scan.getContext('2d', { willReadFrequently: true });
-      sg.drawImage(probe, 0, 0);
-      const data = sg.getImageData(0, 0, W, H).data;
       const DS = 2, dw = Math.ceil(W / DS), dh = Math.ceil(H / DS);
+      scan.width = dw; scan.height = dh; // half-size scan: 4x less memory churn
+      const sg = scan.getContext('2d', { willReadFrequently: true });
+      sg.drawImage(probe, 0, 0, dw, dh);
+      const data = sg.getImageData(0, 0, dw, dh).data;
       const mask = new Uint8Array(dw * dh);
       for (let y = 0; y < dh; y++) {
         for (let x = 0; x < dw; x++) {
-          // a downsampled texel is opaque if any of its 2x2 texels are
-          let a = 0;
-          for (let yy = 0; yy < DS && !a; yy++) {
-            for (let xx = 0; xx < DS && !a; xx++) {
-              const px = Math.min(W - 1, x * DS + xx), py = Math.min(H - 1, y * DS + yy);
-              if (data[(py * W + px) * 4 + 3] > 24) a = 1;
-            }
-          }
-          mask[y * dw + x] = a;
+          mask[y * dw + x] = data[(y * dw + x) * 4 + 3] > 24 ? 1 : 0;
         }
       }
       // connected components, 4-connectivity
@@ -187,6 +185,8 @@ function loadSheet(url) {
         });
       }
       const cellH = H / 3; // uniform scale reference either way
+      probe.src = ''; // release the decoded sheet bitmap — only frames are kept
+      scan.width = scan.height = 1;
       finish(frames.idle ? { frames, cellW: W / 3, cellH } : null);
     };
     probe.onerror = () => finish(null);
@@ -214,7 +214,7 @@ export function spriteCachePeek(id) { return spriteCache.get(id); }
 // the sheets a kid actually has (base first, then costumes that exist)
 export function listCostumes(def) {
   const entry = spriteCache.get(def.id);
-  return entry ? Object.keys(entry.sheets) : [];
+  return entry ? entry.avail.slice() : [];
 }
 export function currentCostume(def) {
   const entry = spriteCache.get(def.id);
@@ -223,33 +223,67 @@ export function currentCostume(def) {
 // picker API: choose + persist; pass null to clear back to random
 export function setCostume(def, key) {
   const entry = spriteCache.get(def.id);
-  if (!entry || !entry.sheets[key]) return;
+  if (!entry || !entry.avail.includes(key)) return Promise.resolve(false);
   entry.pick = key;
   try { localStorage.setItem(prefKey(def.id), key); } catch {}
+  return ensureCostume(def, key).then((d) => !!d);
 }
 // session-only override (superstars pack matching); does not persist
 export function favorCostume(def, key) {
   const entry = spriteCache.get(def.id);
   if (!entry) return;
-  if (key && entry.sheets[key]) entry.pick = key;
-  else {
-    const costumesOnly = Object.keys(entry.sheets).filter((k) => k !== 'base');
-    if (costumesOnly.length) entry.pick = costumesOnly[Math.floor(Math.random() * costumesOnly.length)];
-  }
+  const pick = (key && entry.avail.includes(key)) ? key : (() => {
+    const costumesOnly = entry.avail.filter((k) => k !== 'base');
+    return costumesOnly.length ? costumesOnly[Math.floor(Math.random() * costumesOnly.length)] : null;
+  })();
+  if (!pick) return;
+  entry.pick = pick;
+  ensureCostume(def, pick); // process in background — scenes starting seconds later use it
 }
 
 const SHEET_V = '?v=2'; // bump to bust stale caches (phones cached 1x1 placeholders)
+const probeCache = new Map(); // url -> Promise<bool> existence only
+function probeSheet(url) {
+  if (probeCache.has(url)) return probeCache.get(url);
+  const pr = new Promise((resolve) => {
+    const img = new Image();
+    const done = (ok) => { img.src = ''; resolve(ok); };
+    img.onload = () => done(img.naturalWidth >= 100);
+    img.onerror = () => done(false);
+    img.src = url;
+  });
+  probeCache.set(url, pr);
+  return pr;
+}
+const sheetUrl = (def, key) => (key === 'base'
+  ? `reader/sprites/${def.id}-sheet.png`
+  : `reader/sprites/${def.id}-${key}-sheet.png`) + SHEET_V;
+
+// process a costume into memory on demand (picker selection, superstar scenes)
+export function ensureCostume(def, key) {
+  const entry = spriteCache.get(def.id);
+  if (!entry || !entry.avail.includes(key)) return Promise.resolve(null);
+  if (entry.sheets[key]) return Promise.resolve(entry.sheets[key]);
+  return loadSheet(sheetUrl(def, key)).then((data) => {
+    if (data) entry.sheets[key] = data;
+    return data;
+  });
+}
+
 export function loadSprites(def) {
   const keys = ['base'].concat(COSTUMES[def.id] || []);
-  const urls = keys.map((c) => (c === 'base'
-    ? `reader/sprites/${def.id}-sheet.png`
-    : `reader/sprites/${def.id}-${c}-sheet.png`) + SHEET_V);
-  return Promise.all(urls.map(loadSheet)).then((sheets) => {
-    const loaded = {};
-    keys.forEach((key, i) => { if (sheets[i]) loaded[key] = sheets[i]; });
-    const entry = applyPrefOrRandom(def, loaded);
+  return Promise.all(keys.map((k) => probeSheet(sheetUrl(def, k)))).then((oks) => {
+    const avail = keys.filter((k, i) => oks[i]);
+    const pref = costumePref(def.id);
+    const pick = (pref && avail.includes(pref)) ? pref
+      : avail.length ? avail[Math.floor(Math.random() * avail.length)] : null;
+    const entry = { sheets: {}, avail, pick };
     spriteCache.set(def.id, entry);
-    return entry;
+    if (!pick) return entry;
+    return loadSheet(sheetUrl(def, pick)).then((data) => {
+      if (data) entry.sheets[pick] = data;
+      return entry;
+    });
   });
 }
 
@@ -265,7 +299,9 @@ export function makeKid(def) {
       ? `<img src="reader/heads/${headFile}" alt="${def.name}" draggable="false">`
       : kidHeadSvg(def.id)}<div class="rk-prop"></div></div></div>`;
   const spEntry = spriteCache.get(def.id);
-  const sp = spEntry && spEntry.sheets ? spEntry.sheets[spEntry.pick] : spEntry;
+  const sp = spEntry && spEntry.sheets
+    ? (spEntry.sheets[spEntry.pick] || spEntry.sheets[Object.keys(spEntry.sheets)[0]])
+    : spEntry;
   let spriteCv = null, spriteG = null, spriteBox = null;
   if (sp && sp.frames.idle) {
     el.querySelector('.rk-body').style.display = 'none';

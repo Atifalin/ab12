@@ -138,6 +138,7 @@ export function playroomsEnter(rootEl, ctx) {
       const render = (dir) => {
         const list = listCostumes(def);
         const cur = currentCostume(def) || 'base';
+        import('../reader/kids.js').then((m) => m.ensureCostume(def, cur)).then(() => drawIdle(cv, def, cur));
         drawIdle(cv, def, cur);
         label.textContent = cur === 'base' ? 'Original' : cur[0].toUpperCase() + cur.slice(1);
         if (dir) {
@@ -149,9 +150,9 @@ export function playroomsEnter(rootEl, ctx) {
         if (list.length < 2) return;
         const cur = currentCostume(def) || list[0];
         const next = list[(list.indexOf(cur) + dir + list.length) % list.length];
-        setCostume(def, next);
         ctx.playSfx('pop');
-        render(dir);
+        label.textContent = '…';
+        setCostume(def, next).then(() => render(dir));
       };
       render(0);
       // swipe: live-cycle while dragging so it feels responsive; arrow taps
