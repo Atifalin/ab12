@@ -94,7 +94,6 @@ export function playroomsEnter(rootEl, ctx) {
     ctx.playSfx('fanfare');
   }
 
-
   // ---------- style picker: swipe each kid through their costumes ----------
   function drawIdle(cv, def, key) {
     const entry = spriteCachePeek(def.id);
@@ -293,6 +292,7 @@ export function playroomsEnter(rootEl, ctx) {
         k._st = 'sitting';
         setTimeout(() => {
           riding.delete(k);
+          k._mission = false;
           if (!dead && k._st === 'sitting') { k._st = 'idle'; k.pose('idle'); }
         }, 900);
       },
@@ -365,7 +365,7 @@ export function playroomsEnter(rootEl, ctx) {
     // drop seats whose kid got grabbed/left
     [-1, 1].forEach((side) => {
       const k = seats[String(side)];
-      if (k && k._st !== 'seated') seats[String(side)] = null;
+      if (k && k._st !== 'seated') { seats[String(side)] = null; k._mission = false; }
     });
     // capture anyone overlapping a seat box (generous: catch drops and fly-throughs)
     kids.forEach((k) => {
@@ -379,9 +379,19 @@ export function playroomsEnter(rootEl, ctx) {
         if (Math.abs(p.x - seatX(side)) < 100 && p.feet > sw.plankY - 60) {
           seats[String(side)] = k;
           k._st = 'seated';
+          k._mission = false;
           k.pose('sit');
           gsap.killTweensOf(k.el);
           ctx.playSfx('pop');
+          // hop off after a while so the seesaw frees up for the next rider
+          setTimeout(() => {
+            if (dead || seats[String(side)] !== k || k._st !== 'seated') return;
+            if (seats[String(-side)]) return; // stay while balancing a friend
+            seats[String(side)] = null;
+            k._st = 'idle';
+            k.pose('idle');
+            gsap.to(k.el, { y: FLOOR - 260, duration: 0.4, ease: 'bounce.out' });
+          }, rnd(6000, 11000));
           // a landing on the empty-up seat launches the other rider!
           const other = seats[String(-side)];
           if (other) {
@@ -464,12 +474,136 @@ export function playroomsEnter(rootEl, ctx) {
     });
     fit();
 
-    // wander AI
+    // ---------- autonomous kid AI ----------
+    // beyond wandering: kids use the room on their own — climb the slide,
+    // hop on the seesaw, bounce on the bed/trampoline, grab and throw props
+    // (food gets tossed at a sibling, who eats it — emergent comedy via the
+    // sandbox's own impact reactions). one mission at a time per kid, and a
+    // global cooldown so the room never becomes pure chaos.
+    let aiCooldownUntil = 0;
+    const endMission = (k, ms = 800) => {
+      setTimeout(() => { if (!dead) k._mission = false; }, ms);
+    };
+    const walkTo = (k, tx, done) => {
+      const kx = +gsap.getProperty(k.el, 'x') || 0;
+      const dist = Math.abs(tx - kx);
+      k._mission = true;
+      k._missionSince = Date.now();
+      gsap.set(k.inner, { scaleX: tx < kx ? -1 : 1, transformOrigin: '50% 50%' });
+      k.pose('run');
+      gsap.killTweensOf(k.el);
+      gsap.to(k.el, {
+        x: tx, duration: Math.max(0.25, dist / rnd(280, 340)), ease: 'none',
+        onComplete: () => {
+          if (dead) return;
+          gsap.set(k.inner, { scaleX: 1 });
+          if (k._st === 'idle' || k._st === 'sitting') done();
+          else endMission(k, 0);
+        },
+      });
+    };
+
+    // climb the ladder, scan catches them at the platform and they ride down
+    const aiSlide = (k, z) => {
+      const platX = z.x + z.w / 2 - 80 + rnd(-25, 25);
+      walkTo(k, platX, () => {
+        k.pose('cheer');
+        gsap.to(k.el, {
+          y: z.y + z.h - 300, duration: 0.7, ease: 'steps(5)',
+          onComplete: () => {
+            endMission(k);
+            // if the capture somehow missed, hop back down safely
+            setTimeout(() => {
+              if (!dead && (k._st === 'idle' || k._st === 'sitting') && !riding.has(k)) {
+                gsap.to(k.el, { y: FLOOR - 260, duration: 0.4, ease: 'bounce.out',
+                  onComplete: () => { if (!dead && k._st !== 'riding') { k._st = 'idle'; k.pose('idle'); } } });
+              }
+            }, 450);
+          },
+        });
+      });
+    };
+
+    // walk onto a free seesaw seat — the scan seats them
+    const aiSeesaw = (k, sw) => {
+      const seats = zoneScan.seats || {};
+      const free = [-1, 1].filter((sd) => !seats[String(sd)]);
+      if (!free.length) { k._mission = false; return; }
+      const side = rand(free);
+      walkTo(k, sw.cx + side * (sw.half + 30) - 80, () => endMission(k, 1500));
+    };
+
+    // walk onto the trampoline/bed — the scan launches them
+    const aiBounce = (k, zz) => {
+      walkTo(k, zz.x + zz.w / 2 - 80 + rnd(-40, 40), () => endMission(k, 1200));
+    };
+
+    // walk to the nearest prop and throw it — food aimed at a sibling for
+    // the feeding comedy, toys just chucked upward with a cheer
+    const aiPropPlay = (k) => {
+      if (!sandbox || !sandbox.sim) return endMission(k, 0);
+      const kx = (+gsap.getProperty(k.el, 'x') || 0) + 80;
+      const bodies = sandbox.sim.bodies.filter((b) => !b.fixture && b.el.isConnected
+        && b.el.classList.contains('sc-play-prop'));
+      if (!bodies.length) return endMission(k, 0);
+      let best = null, bd = 1e9;
+      bodies.forEach((b) => {
+        const d = Math.abs(b.body.position.x - kx);
+        if (d < bd) { bd = d; best = b; }
+      });
+      if (!best) return endMission(k, 0);
+      walkTo(k, best.body.position.x - 80 + rnd(-20, 20), () => {
+        k.pose('cheer');
+        const isFood = best.el && sandbox && best.el.isConnected;
+        if (!isFood) return endMission(k, 0);
+        setTimeout(() => {
+          if (dead || !best.el.isConnected) return endMission(k, 0);
+          const food = best.el.classList.contains('sc-food') || /🍎|🍌|🍉|🍇|🍓|🍊|🍿|🍬|🍭|🍕|🥕|🍪/.test(best.el.textContent);
+          if (food) {
+            // toss at a sibling — the sandbox impact logic feeds them
+            const others = kids.filter((o) => o !== k && o._st !== 'held');
+            const target = others.length ? rand(others) : null;
+            if (target) {
+              const tx = (+gsap.getProperty(target.el, 'x') || 0) + 80;
+              const ty = (+gsap.getProperty(target.el, 'y') || 0) + 100;
+              const dx = tx - best.body.position.x, dy = ty - best.body.position.y;
+              sandbox.sim.impulse(best.el, dx * rnd(1.6, 2.1), dy * 1.6 - 420, rnd(-4, 4));
+            } else {
+              sandbox.sim.impulse(best.el, rnd(-350, 350), -rnd(500, 750), rnd(-4, 4));
+            }
+          } else {
+            sandbox.sim.impulse(best.el, rnd(-420, 420), -rnd(550, 850), rnd(-5, 5));
+          }
+          ctx.playSfx('whoosh', { overlay: true });
+          setTimeout(() => { if (!dead && k._st === 'idle') k.pose('laugh'); }, 350);
+          setTimeout(() => { if (!dead && k._st === 'idle') k.pose('idle'); }, 1500);
+          endMission(k, 1600);
+        }, 250);
+      });
+    };
+
+    // wander AI + autonomous play
     wanderT = setInterval(() => {
       if (dead) return;
-      const idleKids = kids.filter((k) => k._st === 'idle');
-      if (!idleKids.length || Math.random() < 0.3) return;
+      kids.forEach((k) => {
+        if (k._mission && Date.now() - (k._missionSince || 0) > 8000) k._mission = false;
+      });
+      const idleKids = kids.filter((k) => k._st === 'idle' && !k._mission);
+      if (!idleKids.length || Math.random() < 0.25) return;
       const k = rand(idleKids);
+      // missions: throttle so the room stays playful rather than frantic
+      if (Date.now() > aiCooldownUntil) {
+        const z = slideZone();
+        const sw = seesawZone();
+        const bz = (room.zones || []).find((zz) => zz.type === 'bounce');
+        const roll = Math.random();
+        const cooldown = () => { aiCooldownUntil = Date.now() + rnd(5000, 9000); };
+        if (z && roll < 0.34 && riding.size === 0) { cooldown(); return aiSlide(k, z); }
+        if (sw && roll < 0.38) { cooldown(); return aiSeesaw(k, sw); }
+        if (bz && roll < 0.5) { cooldown(); return aiBounce(k, bz); }
+        if (roll < 0.72) { cooldown(); return aiPropPlay(k); }
+      }
+      // plain wander
       const kx = +gsap.getProperty(k.el, 'x') || 0;
       const tx = rnd(60 - extraW, STAGE_W - 220 + extraW);
       const dist = Math.abs(tx - kx);
@@ -480,6 +614,7 @@ export function playroomsEnter(rootEl, ctx) {
       }
       gsap.set(k.inner, { scaleX: tx < kx ? -1 : 1, transformOrigin: '50% 50%' });
       k.pose('run');
+      gsap.killTweensOf(k.el);
       gsap.to(k.el, {
         x: tx, duration: dist / rnd(260, 340), ease: 'none',
         onComplete: () => {

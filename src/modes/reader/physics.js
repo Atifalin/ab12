@@ -201,9 +201,21 @@ export function makeSim() {
     }
   }
 
+  let lastT = 0, acc = 0;
   function tick() {
     raf = 0;
     if (!running) return;
+    // real-time accumulator: one fixed step per rAF frame is slow motion at
+    // low fps (scene load jank) and double speed on 120Hz screens. step as
+    // many fixed steps as real elapsed time demands, capped so a long jank
+    // frame drops time instead of spiralling.
+    const now = performance.now();
+    if (!lastT) lastT = now;
+    acc += Math.min(now - lastT, 100);
+    lastT = now;
+    let steps = 0;
+    while (acc >= STEP && steps < 4) { acc -= STEP; steps++; }
+    if (acc >= STEP) acc = 0; // drop leftover time on heavy jank
     items.forEach((it) => { if (it.held) steerHeld(it); });
     // balloons: constant gentle lift + lazy sideways sway; never sleep
     items.forEach((it) => {
@@ -219,7 +231,9 @@ export function makeSim() {
         y: nearTop ? Math.max(v.y, 0) * 0.9 : Math.max(v.y - 0.045, -1.35),
       });
     });
-    Engine.update(engine, STEP);
+    items.forEach((it) => { it._awake = !it.body.isSleeping; });
+    for (let i = 0; i < steps; i++) Engine.update(engine, STEP);
+    if (!steps) { raf = requestAnimationFrame(tick); return; }
     auditIn += STEP;
     if (auditIn > 400) { auditIn = 0; supportAudit(); }
     for (const it of items) {

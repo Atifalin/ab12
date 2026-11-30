@@ -192,7 +192,17 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     if (!it) return false;
     sim.remove(prop.el);
     prop.el.style.pointerEvents = 'none';
-    gsap.to(prop.el, { scale: 0.2, opacity: 0, duration: 0.18, onComplete: () => prop.el.remove() });
+    // fly to the mouth IN FRONT of the kid — vanishing wherever the impact
+    // happened read as the fruit sliding behind the body, never as eating
+    prop.el._eaten = true; // zsort hands off
+    prop.el.style.zIndex = 500;
+    const b = kidBox(k);
+    const mouthX = b.cx - it.w / 2;
+    const mouthY = b.top + b.h * 0.16 - it.h / 2;
+    gsap.to(prop.el, {
+      left: mouthX, top: mouthY, scale: 0.55, duration: 0.22, ease: 'power2.in',
+      onComplete: () => gsap.to(prop.el, { scale: 0.1, opacity: 0, duration: 0.14, onComplete: () => prop.el.remove() }),
+    });
     sfx('crunch', 300);
     voiceSfx('rsfx_crunch');
     k.pose('laugh');
@@ -319,7 +329,7 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     for (const p of props) {
       if (!p.el.isConnected) continue;
       const it = sim.bodies.find((b) => b.el === p.el);
-      if (it) p.el.style.zIndex = Math.round(it.body.position.y / 10);
+      if (it && !p.el._eaten) p.el.style.zIndex = Math.round(it.body.position.y / 10);
     }
     kids.forEach((k) => {
       const y = (+gsap.getProperty(k.el, 'y') || 0) + 260;
@@ -480,6 +490,9 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
       slipReact(k);
       return;
     }
+    // a resting prop the kid merely walked into doesn't count as a hit —
+    // otherwise purposeful walking self-bonks through every toy on the floor
+    if (!dyn._awake) return;
     if (speed < 140) return;
     react(k, speed > 560 ? 2 : 1, prop);
   });
