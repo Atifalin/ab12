@@ -260,6 +260,7 @@ export function makeSim() {
     add, addFixture, moveFixture, remove, grab, moveHeld, drop, impulse, hop,
     setBounds, onSettled, destroy,
     wakeAll: () => { items.forEach((it) => Sleeping.set(it.body, false)); start(); },
+    getBounds: () => B,
     onHit: (fn) => hitCbs.push(fn),
     allAsleep,
     homes: noop, spread: noop, uprightAll: noop,

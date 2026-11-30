@@ -339,7 +339,8 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
       const pt = toLogical(e);
       trail.push({ t: performance.now(), x: pt.x, y: pt.y });
       if (trail.length > 6) trail.shift();
-      const nx = Math.max(-60, Math.min(STAGE_W - 100, pt.x - grabOff.dx));
+      const wb = (sim.getBounds ? sim.getBounds() : null) || { l: 0, r: STAGE_W };
+      const nx = Math.max(wb.l - 60, Math.min(wb.r - 100, pt.x - grabOff.dx));
       // face the pull direction; fast horizontal pulls turn into running,
       // slow wiggles stay laughing
       if (trail.length > 1) {
@@ -372,7 +373,8 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
       }
       const kx = +gsap.getProperty(k.el, 'x') || 0;
       const fling = Math.hypot(vx, vy) > 500;
-      const landX = Math.max(-40, Math.min(STAGE_W - 120, kx + vx * (fling ? 0.35 : 0.1)));
+      const wb2 = (sim.getBounds ? sim.getBounds() : null) || { l: 0, r: STAGE_W };
+      const landX = Math.max(wb2.l - 40, Math.min(wb2.r - 120, kx + vx * (fling ? 0.35 : 0.1)));
       sfx('whoosh');
       setSt(k, 'flying');
       if (fling) {
