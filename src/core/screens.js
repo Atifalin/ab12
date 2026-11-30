@@ -4,7 +4,7 @@ import { say, stopAllAudio, stopVoice } from './voice.js';
 import * as effects from './effects.js';
 import { isTouch, nextColor } from './util.js';
 import { buildPad } from './keyboard.js';
-import { trackModeOpen, trackModeClose } from './analytics.js';
+import { trackModeOpen, trackModeClose, trackModeRearm } from './analytics.js';
 
 // ---------- screens ----------
 // One <section class="screen"> per mode, created at init and filled lazily by
@@ -68,7 +68,15 @@ export function initScreens(list) {
 }
 
 // release audio + DOM when the app is backgrounded (iOS PWA suspends us otherwise)
+export function resume() {
+  trackModeRearm();
+}
+
 export function suspend() {
+  // phones almost never "close" a mode — the app just gets backgrounded.
+  // fire the close beacon here or the stats never see any playtime.
+  const cur = modes.get(mode);
+  if (cur) trackModeClose(cur.id);
   stopAllAudio();
   suspendAudio();
   effects.clearEffects();

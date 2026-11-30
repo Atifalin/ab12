@@ -32,6 +32,12 @@ export function trackModeOpen(id) {
   openSince = Date.now();
   ping(`e=o&m=${encodeURIComponent(id)}`);
 }
+// re-arm the timer after a resume without counting a fresh "open" —
+// phones background/resume constantly and playtime should keep accruing
+export function trackModeRearm() {
+  if (!openSince) openSince = Date.now();
+}
+
 export function trackModeClose(id) {
   if (!openSince) return;
   const t = Math.round((Date.now() - openSince) / 1000);

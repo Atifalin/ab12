@@ -27,7 +27,8 @@ AUDIO_GAMES = [
     ('ani', '🐮 Animal Farm'), ('farm', '🐮 Animal Farm'),
     ('bg', '🚀 Build & Go'), ('puz', '🧩 Picture Puzzle'), ('pv', '👀 Peekaboo'),
 ]
-LINE = re.compile(r'"GET (\S+) HTTP/[^"]*" (\d{3}) (\d+) "[^"]*" "([^"]*)" "([^"]+)"')
+# beacons arrive as POST (sendBeacon), everything else is GET — accept both
+LINE = re.compile(r'"(?:GET|POST) (\S+) HTTP/[^"]*" (\d{3}) (\d+) "[^"]*" "([^"]*)" "([^"]+)"')
 HOUR = re.compile(r'\[\d+/\w+/\d+:(\d+)')
 TS = re.compile(r'\[(\d{2}/\w{3}/\d{4}:\d{2}:\d{2}:\d{2}) ([+\-]\d{4})\]')
 

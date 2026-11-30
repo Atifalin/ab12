@@ -1,4 +1,4 @@
-import { activeMode, activeModeDef, suspend } from './screens.js';
+import { activeMode, activeModeDef, suspend, resume } from './screens.js';
 import { audio } from './audio.js';
 import { COLORS } from '../content.js';
 import { $ } from './util.js';
@@ -20,7 +20,7 @@ export function initKeyboard() {
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('dblclick', (e) => e.preventDefault());
   window.addEventListener('beforeunload', (e) => { if (activeMode() !== 'home') { e.preventDefault(); e.returnValue = ''; } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); else resume(); });
   window.addEventListener('pagehide', suspend);
 }
 
