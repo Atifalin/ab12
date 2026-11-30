@@ -199,14 +199,56 @@ function loadSheet(url) {
 // probe the base sheet plus every costume sheet that exists, then pick one at
 // random — kids appear in different costumes across visits. the pick is cached
 // per kid so makeKid can stay synchronous; each mode entry re-picks.
+const prefKey = (id) => 'costume-' + id;
+export function costumePref(id) { try { return localStorage.getItem(prefKey(id)); } catch { return null; } }
+
+function applyPrefOrRandom(def, sheets) {
+  const keys = Object.keys(sheets);
+  if (!keys.length) return null;
+  const pref = costumePref(def.id);
+  const pick = (pref && sheets[pref]) ? pref : keys[Math.floor(Math.random() * keys.length)];
+  return { sheets, pick };
+}
+
+export function spriteCachePeek(id) { return spriteCache.get(id); }
+// the sheets a kid actually has (base first, then costumes that exist)
+export function listCostumes(def) {
+  const entry = spriteCache.get(def.id);
+  return entry ? Object.keys(entry.sheets) : [];
+}
+export function currentCostume(def) {
+  const entry = spriteCache.get(def.id);
+  return entry ? entry.pick : null;
+}
+// picker API: choose + persist; pass null to clear back to random
+export function setCostume(def, key) {
+  const entry = spriteCache.get(def.id);
+  if (!entry || !entry.sheets[key]) return;
+  entry.pick = key;
+  try { localStorage.setItem(prefKey(def.id), key); } catch {}
+}
+// session-only override (superstars pack matching); does not persist
+export function favorCostume(def, key) {
+  const entry = spriteCache.get(def.id);
+  if (!entry) return;
+  if (key && entry.sheets[key]) entry.pick = key;
+  else {
+    const costumesOnly = Object.keys(entry.sheets).filter((k) => k !== 'base');
+    if (costumesOnly.length) entry.pick = costumesOnly[Math.floor(Math.random() * costumesOnly.length)];
+  }
+}
+
 export function loadSprites(def) {
-  const urls = [`reader/sprites/${def.id}-sheet.png`]
-    .concat((COSTUMES[def.id] || []).map((c) => `reader/sprites/${def.id}-${c}-sheet.png`));
+  const keys = ['base'].concat(COSTUMES[def.id] || []);
+  const urls = keys.map((c) => c === 'base'
+    ? `reader/sprites/${def.id}-sheet.png`
+    : `reader/sprites/${def.id}-${c}-sheet.png`);
   return Promise.all(urls.map(loadSheet)).then((sheets) => {
-    const found = sheets.filter(Boolean);
-    const pick = found.length ? found[Math.floor(Math.random() * found.length)] : null;
-    spriteCache.set(def.id, pick);
-    return pick;
+    const loaded = {};
+    keys.forEach((key, i) => { if (sheets[i]) loaded[key] = sheets[i]; });
+    const entry = applyPrefOrRandom(def, loaded);
+    spriteCache.set(def.id, entry);
+    return entry;
   });
 }
 
@@ -221,7 +263,8 @@ export function makeKid(def) {
     <div class="rk-head">${headFile
       ? `<img src="reader/heads/${headFile}" alt="${def.name}" draggable="false">`
       : kidHeadSvg(def.id)}<div class="rk-prop"></div></div></div>`;
-  const sp = spriteCache.get(def.id);
+  const spEntry = spriteCache.get(def.id);
+  const sp = spEntry && spEntry.sheets ? spEntry.sheets[spEntry.pick] : spEntry;
   let spriteCv = null, spriteG = null, spriteBox = null;
   if (sp && sp.frames.idle) {
     el.querySelector('.rk-body').style.display = 'none';

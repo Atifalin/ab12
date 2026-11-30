@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import DATA from './packs.json';
-import { makeKid, loadSprites } from './kids.js';
+import { makeKid, loadSprites, favorCostume } from './kids.js';
 import { kidHeadSvg } from './kidArt.js';
 import { playScene, STAGE_W, STAGE_H } from './scenes.js';
 import { startPlaytime } from './playtime.js';
@@ -243,7 +243,14 @@ function showGrid(pack) {
 
 // ============================================================ word puzzle
 // letters[] = { el, ch, slot, placed, tile }
+function superstarCostumes(pack, wi) {
+  if (!pack || pack.id !== 'pop') return;
+  const key = (pack.words[wi].w || '').toLowerCase();
+  KIDS.forEach((def) => favorCostume(def, key));
+}
+
 function playWord(pack, wi, phase) {
+  superstarCostumes(pack, wi);
   // scenes-only mode: skip both puzzles, go straight to the story —
   // goNext chains the next word's scene automatically
   if (phase === 'word' && ctx.modeSettings.scenesOnly) return phaseStory(pack, wi);

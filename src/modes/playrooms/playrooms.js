@@ -7,10 +7,11 @@ import { gsap } from 'gsap';
 import html2canvas from 'html2canvas';
 import { STAGE_W, STAGE_H, FLOOR } from '../reader/scenes.js';
 import { startSandbox } from '../reader/sandbox.js';
-import { makeKid } from '../reader/kids.js';
+import { makeKid, listCostumes, currentCostume, setCostume } from '../reader/kids.js';
 import { playMusic, setMusicEnabled } from '../reader/music.js';
 import { rnd, rand } from '../../core/util.js';
 import { ROOMS } from './rooms.js';
+import { spriteCachePeek } from '../reader/kids.js';
 
 const CHALKS = [
   { id: 'white', color: '#f8f6f0' }, { id: 'red', color: '#ff5a5a' },
@@ -54,7 +55,8 @@ export function playroomsEnter(rootEl, ctx) {
   chrome.className = 'pr-chrome';
   chrome.innerHTML = `<div class="pr-picker">${ROOMS.map((r) =>
       `<button class="pr-room-btn" data-r="${r.id}" aria-label="${r.title}">${r.emoji}</button>`).join('')}</div>
-    <button class="pr-cam" aria-label="Photo booth">📸</button>`;
+    <button class="pr-cam" aria-label="Photo booth">📸</button>
+    <button class="pr-style" aria-label="Dress up">👕</button>`;
   rootEl.querySelector('.pr-root').appendChild(chrome);
   chrome.querySelectorAll('.pr-room-btn').forEach((b) => {
     b.addEventListener('click', () => {
@@ -65,6 +67,7 @@ export function playroomsEnter(rootEl, ctx) {
     });
   });
   chrome.querySelector('.pr-cam').addEventListener('click', () => photoBooth());
+  chrome.querySelector('.pr-style').addEventListener('click', () => stylePicker());
 
   // ---------- photo booth ----------
   async function photoBooth() {
@@ -89,6 +92,81 @@ export function playroomsEnter(rootEl, ctx) {
     rootEl.querySelector('.pr-root').appendChild(pol);
     gsap.from(pol.querySelector('.pr-pol-card'), { scale: 0.3, rotation: -8, opacity: 0, duration: 0.45, ease: 'back.out(1.8)' });
     ctx.playSfx('fanfare');
+  }
+
+
+  // ---------- style picker: swipe each kid through their costumes ----------
+  function drawIdle(cv, def, key) {
+    const entry = spriteCachePeek(def.id);
+    const sheet = entry && entry.sheets[key];
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (!sheet || !sheet.frames.idle) return;
+    const img = sheet.frames.idle.img;
+    const sc = Math.min(cv.width / img.width, cv.height / img.height) * 0.92;
+    const w = img.width * sc, h = img.height * sc;
+    g.drawImage(img, (cv.width - w) / 2, cv.height - h - 6, w, h);
+  }
+
+  function stylePicker() {
+    ctx.playSfx('pop');
+    const KIDS = playroomsEnter.KIDS;
+    const ov = document.createElement('div');
+    ov.className = 'pr-dressup';
+    ov.innerHTML = `<div class="pr-du-title">Dress up! Swipe ⟷</div>
+      <div class="pr-du-row">${KIDS.map((d) => `
+        <div class="pr-du-kid" data-kid="${d.id}">
+          <div class="pr-du-arr l">‹</div><div class="pr-du-arr r">›</div>
+          <canvas width="300" height="400"></canvas>
+          <div class="pr-du-cost"></div>
+          <div class="pr-du-name">${d.name}</div>
+        </div>`).join('')}</div>
+      <button class="pr-du-done">✔ Done</button>`;
+    rootEl.querySelector('.pr-root').appendChild(ov);
+    gsap.from(ov.querySelector('.pr-du-row'), { y: 60, opacity: 0, duration: 0.4, ease: 'back.out(1.5)' });
+
+    const close = () => {
+      ov.remove();
+      switchRoom(room); // rebuild so the kids wear their new costumes
+    };
+    ov.querySelector('.pr-du-done').addEventListener('click', () => { ctx.playSfx('fanfare'); close(); });
+
+    ov.querySelectorAll('.pr-du-kid').forEach((card) => {
+      const def = KIDS.find((d) => d.id === card.dataset.kid);
+      const cv = card.querySelector('canvas');
+      const label = card.querySelector('.pr-du-cost');
+      const render = (dir) => {
+        const list = listCostumes(def);
+        const cur = currentCostume(def) || 'base';
+        drawIdle(cv, def, cur);
+        label.textContent = cur === 'base' ? 'Original' : cur[0].toUpperCase() + cur.slice(1);
+        if (dir) {
+          gsap.fromTo(cv, { x: dir * 70, opacity: 0.2, rotation: dir * 6 }, { x: 0, opacity: 1, rotation: 0, duration: 0.32, ease: 'power2.out' });
+        }
+      };
+      const cycle = (dir) => {
+        const list = listCostumes(def);
+        if (list.length < 2) return;
+        const cur = currentCostume(def) || list[0];
+        const next = list[(list.indexOf(cur) + dir + list.length) % list.length];
+        setCostume(def, next);
+        ctx.playSfx('pop');
+        render(dir);
+      };
+      render(0);
+      // swipe (pointer drag) + arrow taps
+      let sx = null;
+      card.addEventListener('pointerdown', (e) => { sx = e.clientX; card.setPointerCapture(e.pointerId); });
+      card.addEventListener('pointerup', (e) => {
+        if (sx === null) return;
+        const dx = e.clientX - sx; sx = null;
+        if (dx < -40) cycle(1);
+        else if (dx > 40) cycle(-1);
+      });
+      card.addEventListener('pointercancel', () => { sx = null; });
+      card.querySelector('.pr-du-arr.l').addEventListener('click', (e) => { e.stopPropagation(); cycle(-1); });
+      card.querySelector('.pr-du-arr.r').addEventListener('click', (e) => { e.stopPropagation(); cycle(1); });
+    });
   }
 
   // ---------- chalkboard (classroom only) ----------
