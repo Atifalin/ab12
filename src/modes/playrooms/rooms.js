@@ -66,6 +66,9 @@ export const ROOMS = [
       { emoji: '⚽', rest: BALL, size: 115 },
       STAR,
     ],
+    zones: [
+      { type: 'bounce', x: 1140, y: 420, w: 260, h: 190, power: 380 },
+    ],
   },
   {
     id: 'bedroom', title: 'Bedroom', emoji: '🛏️',
@@ -77,6 +80,9 @@ export const ROOMS = [
       { emoji: '📖', size: 115 },
       { emoji: '🎈', float: true, size: 110 },
       STAR,
+    ],
+    zones: [
+      { type: 'bounce', x: 520, y: 330, w: 560, h: 240, power: 340 },
     ],
   },
   {

@@ -278,6 +278,36 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
         if (Math.abs(pp.x - kb.cx) < 85) { slipReact(k); break; }
       }
     });
+    // food splats: falling fast then suddenly floor-stopped = SPLAT
+    props.forEach((prop) => {
+      if (!prop.food || !prop.el.isConnected) return;
+      const it = sim.bodies.find((bb) => bb.el === prop.el);
+      if (!it || it.held) { prop._pvy = 0; return; }
+      const vy = it.body.velocity.y;
+      const py = it.body.position.y;
+      const wasFalling = (prop._pvy || 0) > 500;
+      const stopped = Math.abs(vy) < 90 && py > FLR - 120;
+      if (wasFalling && stopped && (!prop._splatT || performance.now() - prop._splatT > 1500)) {
+        prop._splatT = performance.now();
+        playSfx('splat', { overlay: true });
+        gsap.timeline()
+          .to(prop.el, { scaleY: 0.35, scaleX: 1.5, duration: 0.1, ease: 'power3.out', transformOrigin: '50% 100%' })
+          .to(prop.el, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.2, 0.4)' });
+        // juice splash droplets
+        for (let i = 0; i < 5; i++) {
+          const d = document.createElement('div');
+          d.textContent = '💦';
+          d.style.cssText = `position:absolute;left:${py ? it.body.position.x - 12 : 0}px;top:${FLR - 60}px;font-size:26px;pointer-events:none;z-index:5`;
+          fxLayer.appendChild(d);
+          gsap.to(d, {
+            x: (i - 2) * 46 + (Math.random() * 20 - 10), y: -60 - Math.random() * 60,
+            opacity: 0, duration: 0.55 + Math.random() * 0.2, ease: 'power1.out',
+            onComplete: () => d.remove(),
+          });
+        }
+      }
+      prop._pvy = vy;
+    });
     fixRaf = requestAnimationFrame(syncAll);
   };
   fixRaf = requestAnimationFrame(syncAll);

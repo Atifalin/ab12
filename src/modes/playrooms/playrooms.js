@@ -300,56 +300,136 @@ export function playroomsEnter(rootEl, ctx) {
 
   function zoneScan() {
     if (dead || !sandbox) return;
+    const kpos = (k) => ({
+      x: (+gsap.getProperty(k.el, 'x') || 0) + 80,
+      feet: (+gsap.getProperty(k.el, 'y') || 0) + 260,
+    });
+    // ---- slide ----
     const z = slideZone();
     if (z) {
       kids.forEach((k) => {
         if (riding.has(k) || k._st === 'held' || k._st === 'riding') return;
         const kx = (+gsap.getProperty(k.el, 'x') || 0) + 80;
-        const ky = (+gsap.getProperty(k.el, 'y') || 0) + 200; // chest-ish: catch fly-throughs too
+        const ky = (+gsap.getProperty(k.el, 'y') || 0) + 200;
         const feetY = (+gsap.getProperty(k.el, 'y') || 0) + 260;
         const inX = kx > z.x - 40 && kx < z.x + z.w + 40;
         const inY = (ky > z.y && ky < z.y + z.h + 120) || (feetY > z.y && feetY < z.y + z.h + 120);
         if (inX && inY) slideRide(k, z);
       });
     }
+    // ---- bounce zones (bed, trampoline): anyone touching gets launched ----
+    (room.zones || []).filter((zz) => zz.type === 'bounce').forEach((zz) => {
+      kids.forEach((k) => {
+        if (k._st === 'held' || riding.has(k)) return;
+        const p = kpos(k);
+        const inX = p.x > zz.x && p.x < zz.x + zz.w;
+        const inY = p.feet > zz.y && p.feet < zz.y + zz.h + 140;
+        if (!inX || !inY) return;
+        if (k._bnc && Date.now() - k._bnc < 900) return; // one bounce per landing
+        k._bnc = Date.now();
+        k._st = 'flying';
+        k.pose('cheer');
+        ctx.playSfx('boing', { overlay: true });
+        if (Math.random() < 0.5) ctx.say('rsfx_cheer', {}, { overlay: true });
+        gsap.killTweensOf(k.el);
+        const cy = (+gsap.getProperty(k.el, 'y') || 0);
+        gsap.timeline()
+          .to(k.el, { y: cy - zz.power, duration: 0.45, ease: 'power2.out' })
+          .to(k.el, { y: Math.min(cy, FLOOR - 260), duration: 0.45, ease: 'power2.in',
+            onComplete: () => {
+              if (dead) return;
+              const p2 = kpos(k);
+              const stillIn = p2.x > zz.x && p2.x < zz.x + zz.w && p2.feet > zz.y - 40;
+              if (stillIn && k._st === 'flying') {
+                k._st = 'sitting';
+                k.pose('laugh');
+                ctx.playSfx('giggle', { overlay: true });
+                setTimeout(() => { if (!dead && k._st === 'sitting') { k._st = 'idle'; k.pose('idle'); } }, 700);
+              } else if (k._st === 'flying') {
+                k._st = 'sitting'; k.pose('sit');
+                setTimeout(() => { if (!dead && k._st === 'sitting') { k._st = 'idle'; k.pose('idle'); } }, 800);
+              }
+            } });
+      });
+    });
+    // ---- seesaw: kids land on seats and get pinned; plank tilts; a hard
+    // landing on the low seat launches the other kid! ----
     const sw = seesawZone();
-    if (sw) {
-      const plank = stage.querySelector('.rm-seesaw-plank');
-      if (plank) {
-        // who's on each seat? (idle/sitting kids standing near seat tops)
-        const onSeat = (seatX) => kids.some((k) => {
-          if (!['idle', 'sitting'].includes(k._st)) return false;
-          const kx = (+gsap.getProperty(k.el, 'x') || 0) + 80;
-          const ky = (+gsap.getProperty(k.el, 'y') || 0) + 260;
-          return Math.abs(kx - seatX) < 80 && Math.abs(ky - sw.plankY) < 130;
-        });
-        const left = onSeat(sw.cx - sw.half);
-        const right = onSeat(sw.cx + sw.half);
-        const target = left && !right ? 13 : right && !left ? -13 : 0;
-        const cur = +gsap.getProperty(plank, 'rotation') || 0;
-        if (Math.abs(target - cur) > 1) {
-          gsap.to(plank, { rotation: target, duration: 0.8, ease: 'elastic.out(1.1, 0.5)', transformOrigin: '50% 50%' });
-          ctx.playSfx('boing', { overlay: true });
+    if (!sw) return;
+    const plank = stage.querySelector('.rm-seesaw-plank');
+    if (!plank) return;
+    if (!zoneScan.seats) zoneScan.seats = { '-1': null, '1': null };
+    const seats = zoneScan.seats;
+    const seatX = (side) => sw.cx + side * sw.half;
+    // drop seats whose kid got grabbed/left
+    [-1, 1].forEach((side) => {
+      const k = seats[String(side)];
+      if (k && k._st !== 'seated') seats[String(side)] = null;
+    });
+    // capture anyone overlapping a seat box (generous: catch drops and fly-throughs)
+    kids.forEach((k) => {
+      // capture settled kids standing near a seat — toddler-friendly: dropping
+      // a kid anywhere by the seesaw end means "put them on it". flying kids
+      // can't be pinned reliably (the sandbox landing logic owns their state).
+      if (!['idle', 'sitting'].includes(k._st)) return;
+      const p = kpos(k);
+      [-1, 1].forEach((side) => {
+        if (seats[String(side)]) return;
+        if (Math.abs(p.x - seatX(side)) < 100 && p.feet > sw.plankY - 60) {
+          seats[String(side)] = k;
+          k._st = 'seated';
+          k.pose('sit');
+          gsap.killTweensOf(k.el);
+          ctx.playSfx('pop');
+          // a landing on the empty-up seat launches the other rider!
+          const other = seats[String(-side)];
+          if (other) {
+            setTimeout(() => {
+              if (dead || seats[String(-side)] !== other) return;
+              seats[String(-side)] = null;
+              other._st = 'flying';
+              other.pose('cheer');
+              ctx.playSfx('whoosh', { overlay: true });
+              ctx.say('rsfx_cheer', {}, { overlay: true });
+              const oy = (+gsap.getProperty(other.el, 'y') || 0);
+              gsap.timeline()
+                .to(other.el, { y: oy - 380, duration: 0.5, ease: 'power2.out' })
+                .to(other.el, { y: FLOOR - 260, duration: 0.55, ease: 'bounce.out',
+                  onComplete: () => {
+                    if (dead) return;
+                    other._st = 'sitting'; other.pose('laugh');
+                    setTimeout(() => { if (!dead && other._st === 'sitting') { other._st = 'idle'; other.pose('idle'); } }, 900);
+                  } });
+            }, 350);
+          }
         }
-        // seated kids ride the plank: drop lower on the down side
-        kids.forEach((k) => {
-          if (!['idle', 'sitting'].includes(k._st)) return;
-          const kx = (+gsap.getProperty(k.el, 'x') || 0) + 80;
-          const ky = (+gsap.getProperty(k.el, 'y') || 0) + 260;
-          const seat = Math.abs(kx - (sw.cx - sw.half)) < 80 ? -1 : Math.abs(kx - (sw.cx + sw.half)) < 80 ? 1 : 0;
-          if (!seat || Math.abs(ky - sw.plankY) > 130) return;
-          const tilt = seat === -1 ? target : -target;
-          const drop = Math.sin((tilt * Math.PI) / 180) * sw.half;
-          gsap.to(k.el, { y: sw.plankY - 260 + 26 + Math.max(0, drop), duration: 0.8, ease: 'elastic.out(1.1, 0.5)' });
-        });
-      }
+      });
+    });
+    // tilt from occupancy and move seated kids with the plank
+    const left = !!seats['-1'], right = !!seats['1'];
+    const target = left && !right ? 13 : right && !left ? -13 : 0;
+    const cur = +gsap.getProperty(plank, 'rotation') || 0;
+    if (Math.abs(target - cur) > 1) {
+      gsap.to(plank, { rotation: target, duration: 0.7, ease: 'elastic.out(1.1, 0.5)' });
+      ctx.playSfx('boing', { overlay: true });
     }
+    [-1, 1].forEach((side) => {
+      const k = seats[String(side)];
+      if (!k) return;
+      const tilt = side === -1 ? target : -target;
+      const drop = Math.max(0, Math.sin((tilt * Math.PI) / 180) * sw.half);
+      gsap.to(k.el, {
+        x: seatX(side) - 80, y: sw.plankY - 260 + 8 + drop,
+        duration: 0.6, ease: 'elastic.out(1.1, 0.5)',
+      });
+    });
   }
 
   // ---------- room construction ----------
   function switchRoom(r) {
     room = r;
     riding = new Set();
+    zoneScan.seats = null;
     if (sandbox) { sandbox.destroy(); sandbox = null; }
     clearInterval(wanderT);
     clearInterval(zoneT);
@@ -485,7 +565,8 @@ function roomArt(r) {
         <div class="rm-tent"></div>
         <div class="rm-deco" style="left:90px;top:120px;font-size:96px">🎡</div>
         <div class="rm-deco" style="right:100px;top:420px;font-size:80px">🎠</div>
-        <div class="rm-deco" style="left:60px;top:430px;font-size:80px">🍿</div>`;
+        <div class="rm-deco" style="left:60px;top:430px;font-size:80px">🍿</div>
+        <div class="rm-tramp"><div class="rm-tramp-mat"></div><div class="rm-tramp-legs"></div></div>`;
     case 'bedroom':
       return `<div class="rm-wall"></div><div class="rm-floor"></div>
         <div class="rm-bed"></div>
