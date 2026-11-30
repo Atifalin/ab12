@@ -17,6 +17,15 @@ const SKIN = '#e8b48a';
 // override per-pose neck points later: { poses: { idle: { neck:[x,y] } } }.
 const SHEET_ORDER = ['idle', 'run-a', 'run-b', 'cheer', 'faint', 'wave', 'carry', 'sit', 'laugh'];
 const spriteCache = new Map(); // kidId -> null | { frames: {pose: {img,neck}} }
+const sheetCache = new Map();   // url -> Promise<null | sheetData> (processed once per url)
+// superstar costumes: extra sheets auto-detected at reader/sprites/<kid>-<costume>-sheet.png
+const COSTUMES = {
+  ezdan: ['mario', 'hulk', 'sonic'],
+  zohaan: ['pikachu', 'batman'],
+  ahad: ['spidey', 'simba'],
+  ayat: ['elsa', 'peppa'],
+  ayzal: ['bluey', 'minion', 'elmo'],
+};
 
 function keyWhiteBg(c) {
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -74,10 +83,9 @@ function trimCell(src, sx, sy, sw, sh) {
   return out;
 }
 
-export function loadSprites(def) {
-  if (spriteCache.has(def.id)) return Promise.resolve(spriteCache.get(def.id));
-  const done = (entry) => { spriteCache.set(def.id, entry); return entry; };
-  return new Promise((resolve) => {
+function loadSheet(url) {
+  if (sheetCache.has(url)) return sheetCache.get(url);
+  const promise = new Promise((resolve) => {
     const probe = new Image();
     probe.onload = () => {
       const frames = {};
@@ -175,10 +183,26 @@ export function loadSprites(def) {
         });
       }
       const cellH = H / 3; // uniform scale reference either way
-      resolve(done(frames.idle ? { frames, cellW: W / 3, cellH } : null));
+      resolve(frames.idle ? { frames, cellW: W / 3, cellH } : null);
     };
-    probe.onerror = () => resolve(done(null));
-    probe.src = `reader/sprites/${def.id}-sheet.png`;
+    probe.onerror = () => resolve(null);
+    probe.src = url;
+  });
+  sheetCache.set(url, promise);
+  return promise;
+}
+
+// probe the base sheet plus every costume sheet that exists, then pick one at
+// random — kids appear in different costumes across visits. the pick is cached
+// per kid so makeKid can stay synchronous; each mode entry re-picks.
+export function loadSprites(def) {
+  const urls = [`reader/sprites/${def.id}-sheet.png`]
+    .concat((COSTUMES[def.id] || []).map((c) => `reader/sprites/${def.id}-${c}-sheet.png`));
+  return Promise.all(urls.map(loadSheet)).then((sheets) => {
+    const found = sheets.filter(Boolean);
+    const pick = found.length ? found[Math.floor(Math.random() * found.length)] : null;
+    spriteCache.set(def.id, pick);
+    return pick;
   });
 }
 
