@@ -3,6 +3,7 @@ import './styles/home.css';
 import './styles/settings.css';
 import './styles/modes.css';
 import './styles/reader.css';
+import './styles/playrooms.css';
 
 import { MODES } from './modes/index.js';
 import { initScreens, show } from './core/screens.js';

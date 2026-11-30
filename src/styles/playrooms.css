@@ -1,0 +1,126 @@
+/* ---------------- playrooms mode ---------------- */
+.pr-root { position: absolute; inset: 0; overflow: hidden; }
+.pr-stage-wrap { position: absolute; inset: 0; }
+.pr-stage { overflow: visible !important; border-radius: 0 !important; }
+.pr-flash { animation: prflash 0.35s; }
+@keyframes prflash { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+
+/* chrome: back button, room picker, camera */
+.pr-chrome { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.pr-back { position: absolute; left: 14px; top: 14px; pointer-events: auto; }
+.pr-picker { position: absolute; top: 10px; left: 50%; transform: translateX(-62%);
+  display: flex; gap: 8px; pointer-events: auto; }
+.pr-room-btn { width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7);
+  background: rgba(255,255,255,.55); font-size: 26px; cursor: pointer; transition: transform .12s;
+  display: flex; align-items: center; justify-content: center; }
+.pr-room-btn.sel { background: #ffd94a; transform: scale(1.14); border-color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.pr-cam { position: absolute; right: 14px; bottom: 14px; width: 56px; height: 56px; border-radius: 50%;
+  border: 3px solid #fff; background: rgba(255,255,255,.75); font-size: 28px; cursor: pointer; pointer-events: auto; }
+
+/* polaroid */
+.pr-polaroid { position: fixed; inset: 0; z-index: 90; background: rgba(20,20,40,.45);
+  display: flex; align-items: center; justify-content: center; }
+.pr-pol-card { background: #fff; padding: 14px 14px 10px; border-radius: 8px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.45); max-width: min(92vw, 720px); transform: rotate(-2deg); }
+.pr-pol-card img { display: block; max-width: 100%; max-height: 62vh; border-radius: 4px; }
+.pr-pol-cap { text-align: center; font-weight: 800; color: #444; padding: 10px 0 6px; font-size: 17px; }
+.pr-pol-btns { display: flex; justify-content: center; gap: 14px; padding-bottom: 4px; }
+.pr-pol-save { background: #4f8ef7; color: #fff; text-decoration: none; font-weight: 800;
+  padding: 8px 18px; border-radius: 20px; }
+.pr-pol-close { border: none; background: #eee; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; }
+
+/* shared room structure */
+.rm-bg { overflow: visible; }
+.rm-wall { position: absolute; left: -900px; right: -900px; top: 0; height: 590px; }
+.rm-floor { position: absolute; left: -900px; right: -900px; top: 590px; bottom: 0; border-top: 10px solid rgba(0,0,0,.2); }
+.rm-deco { position: absolute; filter: drop-shadow(0 4px 3px rgba(0,0,0,.18)); }
+
+/* kitchen — teal tiles, warm wood floor */
+.rm-kitchen .rm-wall { background: linear-gradient(180deg, #d8f0ee 0%, #bfe6e2 100%); }
+.rm-kitchen .rm-floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 170px), linear-gradient(180deg, #d8a565, #c08347); }
+.rm-kitchen .rm-tiles { position: absolute; left: -900px; right: -900px; top: 330px; height: 260px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 4px, transparent 4px 64px),
+              repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 4px, transparent 4px 64px); }
+.rm-kitchen .rm-counter { position: absolute; left: 560px; right: 560px; top: 430px; height: 160px;
+  background: linear-gradient(180deg, #f4f0e6 0 14px, #b9835a 14px); border-radius: 10px 10px 0 0;
+  box-shadow: 0 6px 10px rgba(0,0,0,.2); }
+.rm-kitchen .rm-fridge { position: absolute; left: 60px; top: 180px; width: 200px; height: 410px;
+  background: linear-gradient(160deg, #eef3f6, #cfdbe2); border-radius: 18px;
+  display: flex; align-items: center; justify-content: center; font-size: 64px;
+  box-shadow: 0 8px 14px rgba(0,0,0,.2), inset 0 3px 0 #fff; }
+
+/* fruit market — sunny stall */
+.rm-fruitmarket .rm-wall { background: linear-gradient(180deg, #ffe9c4 0%, #ffdfae 100%); }
+.rm-fruitmarket .rm-floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 170px), linear-gradient(180deg, #c9a06a, #b3844d); }
+.rm-fruitmarket .rm-awning { position: absolute; left: 380px; top: 60px; width: 840px; height: 110px;
+  background: repeating-linear-gradient(90deg, #ff5a5a 0 84px, #fff 84px 168px);
+  border-radius: 16px 16px 0 0; box-shadow: 0 6px 10px rgba(0,0,0,.2); }
+.rm-fruitmarket .rm-awning::after { content: ''; position: absolute; left: 0; right: 0; bottom: -22px; height: 24px;
+  background: repeating-linear-gradient(90deg, #ff5a5a 0 84px, #fff 84px 168px);
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 96% 100%, 92% 30%, 88% 100%, 83% 30%, 79% 100%, 75% 30%, 71% 100%, 67% 30%, 62% 100%, 58% 30%, 54% 100%, 50% 30%, 46% 100%, 42% 30%, 38% 100%, 33% 30%, 29% 100%, 25% 30%, 21% 100%, 17% 30%, 13% 100%, 8% 30%, 4% 100%, 0 30%); }
+.rm-fruitmarket .rm-stall { position: absolute; left: 420px; top: 400px; width: 760px; height: 190px;
+  background: linear-gradient(180deg, #a66a35, #8a5226); border-radius: 12px;
+  box-shadow: 0 8px 14px rgba(0,0,0,.25); }
+.rm-fruitmarket .rm-crates { position: absolute; left: 450px; top: 330px; display: flex; gap: 60px; font-size: 62px; }
+
+/* colors market — white walls with paint splats */
+.rm-colorsmarket .rm-wall { background: linear-gradient(180deg, #fdfdfd 0%, #f2f0f5 100%); }
+.rm-colorsmarket .rm-floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 170px), linear-gradient(180deg, #cfa76f, #bd8e52); }
+.rm-splat { position: absolute; border-radius: 50% 46% 55% 45%; opacity: .8; }
+.rm-splat.s1 { left: 240px; top: 150px; width: 110px; height: 100px; background: #ff5a5a; }
+.rm-splat.s2 { left: 620px; top: 220px; width: 90px; height: 86px; background: #4f8ef7; }
+.rm-splat.s3 { right: 300px; top: 160px; width: 100px; height: 92px; background: #ffd94a; }
+.rm-splat.s4 { right: 520px; top: 330px; width: 80px; height: 76px; background: #6fd66f; }
+.rm-shelf-rainbow { position: absolute; left: 440px; top: 420px; display: flex; gap: 26px; }
+.rm-shelf-rainbow i { width: 80px; height: 130px; border-radius: 12px 12px 6px 6px; box-shadow: 0 6px 10px rgba(0,0,0,.2), inset 0 -30px 0 rgba(0,0,0,.12); }
+.rm-shelf-rainbow i:nth-child(1) { background: #ff5a5a; } .rm-shelf-rainbow i:nth-child(2) { background: #ffd94a; }
+.rm-shelf-rainbow i:nth-child(3) { background: #6fd66f; } .rm-shelf-rainbow i:nth-child(4) { background: #4f8ef7; }
+.rm-shelf-rainbow i:nth-child(5) { background: #ff9ad5; }
+
+/* fair — purple dusk, bunting, big tent */
+.rm-fair .rm-wall { background: linear-gradient(180deg, #c9b8f0 0%, #e8d5f2 100%); }
+.rm-fair .rm-floor { background: linear-gradient(180deg, #9fc46e, #8ab057); }
+.rm-fair .rm-bunting { position: absolute; left: -900px; right: -900px; top: 0; height: 90px;
+  display: flex; justify-content: space-around; }
+.rm-fair .rm-bunting i { width: 0; height: 0; border-left: 24px solid transparent; border-right: 24px solid transparent;
+  border-top: 40px solid hsl(calc(45 * var(--i, 1)) 80% 60%); }
+.rm-fair .rm-bunting i:nth-child(3n) { border-top-color: #ff5a5a; }
+.rm-fair .rm-bunting i:nth-child(3n+1) { border-top-color: #ffd94a; }
+.rm-fair .rm-bunting i:nth-child(3n+2) { border-top-color: #4f8ef7; }
+.rm-fair .rm-tent { position: absolute; left: 540px; top: 190px; width: 520px; height: 400px;
+  background: repeating-linear-gradient(90deg, #ff5a5a 0 65px, #fff 65px 130px);
+  clip-path: polygon(50% 0, 100% 38%, 100% 100%, 0 100%, 0 38%); opacity: .92;
+  box-shadow: 0 8px 14px rgba(0,0,0,.2); }
+
+/* bedroom — night-ish cozy */
+.rm-bedroom .rm-wall { background: linear-gradient(180deg, #cfd8f7 0%, #c3cde9 100%); }
+.rm-bedroom .rm-floor { background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 3px, transparent 3px 170px), linear-gradient(180deg, #c99a68, #b3804a); }
+.rm-bedroom .rm-bed { position: absolute; left: 480px; top: 400px; width: 640px; height: 190px;
+  background: linear-gradient(180deg, #ff9ad5 0 40%, #e86ea8 40%); border-radius: 26px 26px 12px 12px;
+  box-shadow: 0 8px 14px rgba(0,0,0,.22); }
+.rm-bedroom .rm-bed::before { content: ''; position: absolute; left: 30px; top: -34px; width: 180px; height: 70px;
+  background: #fff; border-radius: 30px; box-shadow: 0 4px 8px rgba(0,0,0,.12); }
+.rm-bedroom .rm-rug { position: absolute; left: 560px; top: 660px; width: 480px; height: 120px;
+  background: radial-gradient(ellipse, #ffd94a, #f0b93a); border-radius: 50%; opacity: .85; }
+
+/* playground — outdoor sky and grass */
+.rm-playground .rm-sky { position: absolute; left: -900px; right: -900px; top: 0; height: 590px;
+  background: linear-gradient(180deg, #7ec8f5 0%, #bfe6fb 80%); }
+.rm-playground .rm-grass { position: absolute; left: -900px; right: -900px; top: 590px; bottom: 0;
+  background: linear-gradient(180deg, #8fca6a, #79b355); border-top: 10px solid #6da348; }
+.rm-slide { position: absolute; left: 720px; top: 240px; width: 620px; height: 520px; }
+.rm-slide-ladder { position: absolute; right: 26px; top: 20px; width: 90px; height: 500px;
+  background: repeating-linear-gradient(180deg, #e8b23a 0 26px, #c98f1e 26px 34px); border-radius: 12px;
+  box-shadow: 0 6px 10px rgba(0,0,0,.2); }
+.rm-slide-platform { position: absolute; right: 0; top: 20px; width: 160px; height: 34px;
+  background: #4f8ef7; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,.25); }
+.rm-slide-slope { position: absolute; right: 130px; top: 44px; width: 620px; height: 56px;
+  background: linear-gradient(180deg, #6fa8ff, #4f8ef7); border-radius: 26px;
+  transform-origin: right top; transform: rotate(-42deg);
+  box-shadow: 0 6px 10px rgba(0,0,0,.22); }
+.rm-seesaw { position: absolute; left: 270px; top: 560px; width: 300px; height: 120px; }
+.rm-seesaw-base { position: absolute; left: 125px; top: 30px; width: 50px; height: 90px;
+  background: #e86e5a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.rm-seesaw-plank { position: absolute; left: 0; top: 22px; width: 300px; height: 22px;
+  background: linear-gradient(180deg, #ffd94a, #f0b93a); border-radius: 11px;
+  box-shadow: 0 4px 8px rgba(0,0,0,.25); }

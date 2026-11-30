@@ -14,6 +14,7 @@ export const CATEGORIES = [
   { id: 'play', emoji: '🎉', title: 'Play' },
   { id: 'family', emoji: '💛', title: 'Family' },
   { id: 'reader', emoji: '📚', title: 'Reader' },
+  { id: 'playrooms', emoji: '🛝', title: 'Play Rooms' },
 ];
 
 let allModes = [];

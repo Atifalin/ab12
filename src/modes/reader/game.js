@@ -4,7 +4,6 @@ import { makeKid, loadSprites } from './kids.js';
 import { kidHeadSvg } from './kidArt.js';
 import { playScene, STAGE_W, STAGE_H } from './scenes.js';
 import { startPlaytime } from './playtime.js';
-import { phaseClassroom } from './classroom.js';
 import { playMusic, stopMusic, setMusicEnabled, loadMusic } from './music.js';
 import { LETTER_SOUNDS, slug } from '../../content.js';
 import { makeDraggable } from '../../core/drag.js';
@@ -134,20 +133,6 @@ function musicFor(phase) {
   playMusic(phase === 'shelf' || phase === 'grid' ? 'menu' : 'play', cur && cur.pack && cur.pack.id, cur ? cur.wi || 0 : 0);
 }
 
-// ============================================================ classroom
-function enterClassroom() {
-  killPhase();
-  cur = { pack: null, wi: 0 };
-  playtime = phaseClassroom({
-    root, ctx, mk, KIDS,
-    onBack: () => showShelf(),
-    music: () => {
-      setMusicEnabled(!!ctx.modeSettings.music);
-      if (ctx.modeSettings.music) playMusic('play', 'classroom', Math.floor(Math.random() * 7));
-    },
-  });
-}
-
 // ============================================================ pack shelf
 function showShelf(quiet) {
   killPhase();
@@ -159,15 +144,6 @@ function showShelf(quiet) {
     <div class="rd-peeks" id="rd-peeks"></div>
   </div>`;
   const wrap = root.querySelector('#rd-packs');
-  // the classroom: free play with all five kids — always open, no progression
-  const cl = document.createElement('button');
-  cl.className = 'rd-pack rd-pack-classroom';
-  cl.style.setProperty('--pc', '#4f8ef7');
-  cl.innerHTML = `<div class="pk-art">🏫</div>
-    <div class="pk-title">Classroom</div>
-    <div class="pk-clsub">free play!</div>`;
-  cl.addEventListener('click', () => { ctx.playSfx('fanfare'); enterClassroom(); });
-  wrap.appendChild(cl);
   PACKS.forEach((p, i) => {
     const open = isOpen(p);
     const n = p.words.length;
@@ -1175,7 +1151,6 @@ export function enter(rootEl, c) {
   if (hook) {
     const [pid, wslug, ph] = hook.split(':');
     if (ph === 'shelf' || hook === 'shelf') return showShelf();
-    if (hook === 'classroom' || pid === 'classroom') return enterClassroom();
     const p = pack(pid);
     const wi = Math.max(0, p.words.findIndex((w) => slug(w.w) === slug(wslug || '')));
     if (ph === 'grid') return showGrid(p);
