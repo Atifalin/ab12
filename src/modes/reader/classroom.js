@@ -188,7 +188,7 @@ export function phaseClassroom({ root, ctx, mk, KIDS, onBack, music }) {
     if (!idleKids.length || Math.random() < 0.3) return;
     const k = rand(idleKids);
     const kx = +gsap.getProperty(k.el, 'x') || 0;
-    const tx = rnd(60, STAGE_W - 220);
+    const tx = rnd(60 - extraW, STAGE_W - 220 + extraW);
     const dist = Math.abs(tx - kx);
     if (dist < 120) {
       // already there — just react in place
@@ -217,13 +217,21 @@ export function phaseClassroom({ root, ctx, mk, KIDS, onBack, music }) {
   // ---- fit + frame ----
   // the classroom is a wide diorama — always fit the whole thing in view
   // (cropping like the story scenes would cut off the board and the tray)
+  let extraW = 0; // logical px of visible world beyond the stage, each side
   const fit = () => {
     const wr = wrap.getBoundingClientRect();
     const s = Math.min(wr.width / STAGE_W, wr.height / STAGE_H);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`;
     // height-constrained (wide phones in landscape): the stage fills the
     // wrap exactly vertically, so extended walls line up with the real seam
-    wrap.classList.toggle('cl-fill-x', wr.width / STAGE_W > wr.height / STAGE_H);
+    const wide = wr.width / STAGE_W > wr.height / STAGE_H;
+    wrap.classList.toggle('cl-fill-x', wide);
+    // dynamic walls: the world widens to whatever the screen really shows —
+    // no invisible barriers at the stage edge, kids roam the whole classroom
+    extraW = wide ? Math.max(0, (wr.width / s - STAGE_W) / 2) : 0;
+    if (sandbox && sandbox.sim) {
+      sandbox.sim.setBounds({ l: -extraW + 10, r: STAGE_W + extraW - 10, t: -1800, b: FLOOR + 24 });
+    }
   };
   fit();
   requestAnimationFrame(fit);

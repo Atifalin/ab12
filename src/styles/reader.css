@@ -540,3 +540,12 @@
       #d69a5e calc(65.5% + 4px), #c08347 100%);
 }
 .rd-stage-wrap.cl-fill-x .rd-stage { border-radius: 0; }
+
+/* the classroom world extends beyond the fixed stage on wide screens —
+   kids and props roam into the extended walls, nothing clips */
+.rd-classroom .rd-stage { overflow: visible; border-radius: 0; }
+.rd-classroom .cl-bg { width: 100%; }
+
+/* wall/floor textures paint wide beyond the stage so the extended world
+   keeps the same planks and gradients — no seam where the old edge was */
+.rd-classroom .cl-wall, .rd-classroom .cl-floor { left: -900px; right: -900px; }

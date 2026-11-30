@@ -485,6 +485,7 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
 
   window.__pt = { sim, kids, props }; // dev inspection handle
   return {
+    sim,
     destroy() {
       dead = true;
       timers.forEach(clearTimeout);
