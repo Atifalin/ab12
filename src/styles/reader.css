@@ -529,3 +529,14 @@
 .rd-pack-classroom { background: linear-gradient(160deg, #e8f2ff, #d0e4ff) !important; }
 .rd-pack-classroom .pk-art { font-size: 64px; }
 .pk-clsub { font-size: 13px; font-weight: 800; color: #4f8ef7; margin-top: 2px; }
+
+/* landscape widescreen: classroom walls continue into the letterbox margins —
+   the seam sits at exactly 590/900 of the height, matching the in-stage wall */
+.rd-stage-wrap.cl-fill-x {
+  background:
+    linear-gradient(180deg,
+      #f3e2bd 0%, #f3e2bd 65.5%,
+      #a96f38 65.5%, #a96f38 calc(65.5% + 4px),
+      #d69a5e calc(65.5% + 4px), #c08347 100%);
+}
+.rd-stage-wrap.cl-fill-x .rd-stage { border-radius: 0; }

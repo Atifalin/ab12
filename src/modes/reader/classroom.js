@@ -176,6 +176,7 @@ export function phaseClassroom({ root, ctx, mk, KIDS, onBack, music }) {
       { emoji: '🧸', size: 130 },
       { emoji: '🖍️', size: 100 },
       { emoji: '⭐', star: true, size: 120 },
+      { emoji: '🎈', float: true, size: 120 },
     ],
   });
 
@@ -220,6 +221,9 @@ export function phaseClassroom({ root, ctx, mk, KIDS, onBack, music }) {
     const wr = wrap.getBoundingClientRect();
     const s = Math.min(wr.width / STAGE_W, wr.height / STAGE_H);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+    // height-constrained (wide phones in landscape): the stage fills the
+    // wrap exactly vertically, so extended walls line up with the real seam
+    wrap.classList.toggle('cl-fill-x', wr.width / STAGE_W > wr.height / STAGE_H);
   };
   fit();
   requestAnimationFrame(fit);

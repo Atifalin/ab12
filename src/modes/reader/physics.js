@@ -44,7 +44,7 @@ export function makeSim() {
     if (!running && items.length) { running = true; raf = requestAnimationFrame(tick); }
   }
 
-  function add(el, { x, y, vx = 0, vy = 0, a = 0, va = 0, rest }) {
+  function add(el, { x, y, vx = 0, vy = 0, a = 0, va = 0, rest, float }) {
     remove(el);
     const w = el.offsetWidth, h = el.offsetHeight;
     const body = Bodies.rectangle(x + w / 2, y + h / 2, w, h, {
@@ -58,7 +58,7 @@ export function makeSim() {
     Body.setVelocity(body, { x: vx * V, y: vy * V });
     Body.setAngularVelocity(body, va * V);
     Composite.add(engine.world, body);
-    items.push({ el, body, w, h, held: false, fixture: false });
+    items.push({ el, body, w, h, held: false, fixture: false, float: !!float });
     syncEl(items[items.length - 1]);
     start();
     return body;
@@ -192,7 +192,7 @@ export function makeSim() {
   function supportAudit() {
     const all = Composite.allBodies(engine.world);
     for (const it of items) {
-      if (it.fixture || it.held || !it.body.isSleeping) continue;
+      if (it.fixture || it.held || it.float || !it.body.isSleeping) continue;
       const p = it.body.position;
       const below = it.h / 2 + 5;
       const supported = [-0.3, 0, 0.3].some((f) =>
@@ -205,6 +205,20 @@ export function makeSim() {
     raf = 0;
     if (!running) return;
     items.forEach((it) => { if (it.held) steerHeld(it); });
+    // balloons: constant gentle lift + lazy sideways sway; never sleep
+    items.forEach((it) => {
+      if (!it.float || it.held) return;
+      if (it.body.isSleeping) Sleeping.set(it.body, false);
+      const v = it.body.velocity;
+      const sway = Math.sin(performance.now() / 900 + it.body.id) * 0.15;
+      // lift only while below the visible ceiling — balloons bob along the
+      // top of the stage, grabbable, instead of vanishing into the sky
+      const nearTop = it.body.position.y - it.h / 2 < 90;
+      Body.setVelocity(it.body, {
+        x: v.x * 0.985 + sway * 0.02,
+        y: nearTop ? Math.max(v.y, 0) * 0.9 : Math.max(v.y - 0.045, -1.35),
+      });
+    });
     Engine.update(engine, STEP);
     auditIn += STEP;
     if (auditIn > 400) { auditIn = 0; supportAudit(); }

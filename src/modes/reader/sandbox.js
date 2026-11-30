@@ -72,8 +72,8 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     el.style.textAlign = 'center';
     actors.appendChild(el);
     const x = 300 + i * (STAGE_W - 600) / Math.max(1, drops.length - 1) + rnd(-70, 70);
-    sim.add(el, { x: x - SIZE / 2, y: -150 - i * 180, vx: rnd(-60, 60), vy: 0, va: rnd(-2, 2), rest: d.rest });
-    props.push({ el, food: !!d.food, star: !!d.star, size: SIZE });
+    sim.add(el, { x: x - SIZE / 2, y: -150 - i * 180, vx: rnd(-60, 60), vy: 0, va: rnd(-2, 2), rest: d.rest, float: d.float });
+    props.push({ el, food: !!d.food, star: !!d.star, slip: !!d.slip, musical: !!d.musical, size: SIZE });
   });
 
   // ---- bounds: the stage itself ----
@@ -253,7 +253,30 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     kids.forEach((k) => {
       if (!k.hitbox) return;
       const b = kidBox(k);
+      const now = performance.now();
+      if (k._lp) {
+        const dt = Math.max(8, now - (k._lt || now)) / 1000;
+        const sp = Math.hypot(b.cx - k._lp.x, b.top - k._lp.y) / dt;
+        k._fixSpeed = k._fixSpeed == null ? sp : k._fixSpeed * 0.7 + sp * 0.3;
+      }
+      k._lp = { x: b.cx, y: b.top }; k._lt = now;
       sim.moveFixture(k.el, b.cx - b.w / 2, b.top);
+    });
+    // banana slips: a fast kid whose feet meet a floor-resting banana.
+    // geometric, not event-based — matter never collision-tests a static
+    // fixture against a sleeping prop, so stepped-on bananas need this
+    kids.forEach((k) => {
+      if ((k._fixSpeed || 0) < 240 || !['idle', 'held', 'flying'].includes(k._st)) return;
+      const kb = kidBox(k);
+      for (const prop of props) {
+        if (!prop.slip || !prop.el.isConnected) continue;
+        const it = sim.bodies.find((bb) => bb.el === prop.el);
+        if (!it || it.held) continue;
+        const pp = it.body.position;
+        // banana near the floor AND under the kid's feet
+        if (pp.y < FLR - 130) continue;
+        if (Math.abs(pp.x - kb.cx) < 85) { slipReact(k); break; }
+      }
     });
     fixRaf = requestAnimationFrame(syncAll);
   };
@@ -382,14 +405,50 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     });
   });
 
+  const slipReact = (k) => {
+    if (!['idle', 'held', 'flying'].includes(k._st)) return;
+    k.pose('faint');
+    sfx('whoosh');
+    sfx('bonk');
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    // slide forward flat on the floor, legs first — proper cartoon slip
+    gsap.to(k.el, { x: `+=${rnd(90, 170) * dir}`, rotation: 0, duration: 0.5, ease: 'power2.out' });
+    const b = kidBox(k);
+    for (let i = 0; i < 3; i++) {
+      const st = document.createElement('div');
+      st.textContent = '\u2b50';
+      st.style.cssText = 'position:absolute;font-size:44px;pointer-events:none';
+      fxLayer.appendChild(st);
+      gsap.set(st, { x: b.cx - 22, y: b.top - 10 });
+      gsap.to(st, { x: `+=${rnd(-90, 90)}`, y: `-=${rnd(60, 130)}`, rotation: rnd(-180, 180),
+        opacity: 0, duration: 1.1, delay: i * 0.12, onComplete: () => st.remove() });
+    }
+    voiceSfx('rsfx_faint');
+    setSt(k, 'fainted');
+    T4(() => {
+      if (dead || k._st !== 'fainted') return;
+      k.pose('sit');
+      gsap.set(k.el, { rotation: 0 });
+      setSt(k, 'sitting', 800);
+    }, 1900);
+  };
+
   // real fixture-impact events: fires at the moment of contact, before the
   // bounce eats the velocity — a thrown prop registers at full speed
   sim.onHit((fix, dyn, speed) => {
-    if (dead || speed < 140) return;
+    if (dead) return;
     const k = kids.find((kk) => kk.el === fix.el);
     if (!k) return;
     const prop = props.find((pp) => pp.el === dyn.el);
     if (!prop) return;
+    // slipping is checked BEFORE the prop-speed gate: a banana lying still
+    // on the floor barely moves when stepped on — it's the KID's speed that
+    // matters (measured from its fixture in the sync loop)
+    if (prop.slip && (k._fixSpeed || 0) > 240 && ['idle', 'held', 'flying'].includes(k._st)) {
+      slipReact(k);
+      return;
+    }
+    if (speed < 140) return;
     react(k, speed > 560 ? 2 : 1, prop);
   });
 
@@ -398,6 +457,10 @@ export function startSandbox(stageEl, { kids, playSfx, onInteract, drops, spots:
     p.el.addEventListener('click', () => {
       if (dead) return;
       sim.hop(p.el);
+      if (p.musical) {
+        playSfx('scaleNote', { overlay: true });
+        return;
+      }
       if (p.star) {
         playSfx('twinkle');
         voiceSfx('rsfx_twinkle');
