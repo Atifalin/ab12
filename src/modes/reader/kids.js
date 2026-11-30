@@ -56,6 +56,7 @@ function keyWhiteBg(c) {
 }
 
 function trimCell(src, sx, sy, sw, sh) {
+  if (sw < 2 || sh < 2) return null;
   const c = document.createElement('canvas');
   c.width = sw; c.height = sh;
   const g = c.getContext('2d', { willReadFrequently: true });
@@ -90,6 +91,7 @@ function loadSheet(url) {
     probe.onload = () => {
       const frames = {};
       const W = probe.naturalWidth, H = probe.naturalHeight;
+      if (W < 100 || H < 100) { resolve(null); return; } // placeholder/corrupt — not a sheet
       // blob segmentation: poses are separated by transparent gaps, so each is
       // a connected region. scan at half res for speed + small-gap bridging,
       // merge nearby boxes (floating hands/doodads belong to their pose)
