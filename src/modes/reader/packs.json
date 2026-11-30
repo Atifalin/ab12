@@ -55,90 +55,90 @@
     {
       "id": "abc",
       "title": "ABC",
-      "emoji": "\ud83d\udd24",
+      "emoji": "🔤",
       "color": "#ff5c8a",
       "open": true,
       "words": [
         {
           "w": "apple",
-          "emoji": "\ud83c\udf4e",
+          "emoji": "🍎",
           "s": "The [apple] goes [crunch] in my [tummy]!",
           "gag": "munch",
           "bg": "picnic"
         },
         {
           "w": "banana",
-          "emoji": "\ud83c\udf4c",
+          "emoji": "🍌",
           "s": "The [banana] made me [slip]! [Whee]!",
           "gag": "slip",
           "bg": "jungle"
         },
         {
           "w": "corn",
-          "emoji": "\ud83c\udf3d",
+          "emoji": "🌽",
           "s": "My [corn] went [pop] into [popcorn]!",
           "gag": "rain",
           "bg": "farm"
         },
         {
           "w": "dog",
-          "emoji": "\ud83d\udc36",
+          "emoji": "🐶",
           "s": "The [dog] is [chasing] his own [tail]!",
           "gag": "chase",
           "bg": "meadow"
         },
         {
           "w": "egg",
-          "emoji": "\ud83e\udd5a",
+          "emoji": "🥚",
           "s": "The [egg] is [dancing] on my [head]!",
           "gag": "hat",
           "bg": "home"
         },
         {
           "w": "fish",
-          "emoji": "\ud83d\udc1f",
+          "emoji": "🐟",
           "s": "The [fish] made a giant [splash]!",
           "gag": "splash",
           "bg": "sea"
         },
         {
           "w": "goat",
-          "emoji": "\ud83d\udc10",
+          "emoji": "🐐",
           "s": "The [goat] ate my [homework]! [Baaa]!",
           "gag": "munch",
           "bg": "farm"
         },
         {
           "w": "hat",
-          "emoji": "\ud83c\udfa9",
+          "emoji": "🎩",
           "s": "That [silly] [hat] landed on the [cat]!",
           "gag": "hat",
           "bg": "stage"
         },
         {
           "w": "igloo",
-          "emoji": "\ud83d\uded6",
+          "emoji": "🛖",
           "s": "Brrr! My [igloo] is [super] [cold]!",
           "gag": "peekaboo",
           "bg": "snow"
         },
         {
           "w": "juice",
-          "emoji": "\ud83c\udf79",
+          "emoji": "🍹",
           "s": "Slurp! My [juice] is [all] [gone]!",
           "gag": "munch",
           "bg": "picnic"
         },
         {
           "w": "kite",
-          "emoji": "\ud83e\ude81",
+          "emoji": "🪁",
           "s": "The [kite] [lifted] me into the [sky]!",
           "gag": "balloon",
           "bg": "sky"
         },
         {
           "w": "lion",
-          "emoji": "\ud83e\udd81",
+          "emoji": "🦁",
           "s": "A [lion] with a [tiny] squeaky [roar]!",
           "gag": "face",
           "mood": "roar",
@@ -146,49 +146,49 @@
         },
         {
           "w": "moon",
-          "emoji": "\ud83c\udf19",
+          "emoji": "🌙",
           "s": "The [moon] [followed] me [home]!",
           "gag": "peekaboo",
           "bg": "night"
         },
         {
           "w": "nest",
-          "emoji": "\ud83e\udeba",
+          "emoji": "🪺",
           "s": "The [nest] has [three] hungry [birds]!",
           "gag": "peekaboo",
           "bg": "garden"
         },
         {
           "w": "orange",
-          "emoji": "\ud83c\udf4a",
+          "emoji": "🍊",
           "s": "Watch me [juggle] the [orange]... [oops]!",
           "gag": "juggle",
           "bg": "home"
         },
         {
           "w": "pizza",
-          "emoji": "\ud83c\udf55",
+          "emoji": "🍕",
           "s": "The [pizza] does a [cheesy] [wiggle]!",
           "gag": "dance",
           "bg": "home"
         },
         {
           "w": "queen",
-          "emoji": "\ud83d\udc78",
+          "emoji": "👸",
           "s": "The [queen] put her [crown] on the [frog]!",
           "gag": "hat",
           "bg": "stage"
         },
         {
           "w": "rocket",
-          "emoji": "\ud83d\ude80",
+          "emoji": "🚀",
           "s": "The [rocket] took my [sock] to the [moon]!",
           "gag": "launch",
           "bg": "space"
         },
         {
           "w": "sun",
-          "emoji": "\u2600\ufe0f",
+          "emoji": "☀️",
           "s": "The [sun] looks [cool] in big [sunglasses]!",
           "gag": "face",
           "mood": "cool",
@@ -196,49 +196,49 @@
         },
         {
           "w": "train",
-          "emoji": "\ud83d\ude82",
+          "emoji": "🚂",
           "s": "The [train] says [choo] choo [toot]!",
           "gag": "vroom",
           "bg": "road"
         },
         {
           "w": "umbrella",
-          "emoji": "\u2602\ufe0f",
+          "emoji": "☂️",
           "s": "My [umbrella] kept the [rain] off my [cake]!",
           "gag": "rain",
           "bg": "meadow"
         },
         {
           "w": "van",
-          "emoji": "\ud83d\ude90",
+          "emoji": "🚐",
           "s": "The [van] goes [beep] beep [vroom]!",
           "gag": "vroom",
           "bg": "road"
         },
         {
           "w": "whale",
-          "emoji": "\ud83d\udc33",
+          "emoji": "🐳",
           "s": "The [whale] made the [biggest] splash [ever]!",
           "gag": "splash",
           "bg": "sea"
         },
         {
           "w": "xylophone",
-          "emoji": "\ud83c\udfbc",
+          "emoji": "🎼",
           "s": "The [xylophone] plays a [ding] dong [song]!",
           "gag": "music",
           "bg": "stage"
         },
         {
           "w": "yogurt",
-          "emoji": "\ud83e\udd63",
+          "emoji": "🥣",
           "s": "Yum! The [yogurt] is on my [nose]!",
           "gag": "munch",
           "bg": "home"
         },
         {
           "w": "zebra",
-          "emoji": "\ud83e\udd93",
+          "emoji": "🦓",
           "s": "The [zebra] runs [faster] than my [bike]!",
           "gag": "chase",
           "bg": "meadow"
@@ -248,13 +248,13 @@
     {
       "id": "islam",
       "title": "My Deen",
-      "emoji": "\ud83c\udf19",
+      "emoji": "🌙",
       "color": "#0ca678",
       "open": true,
       "words": [
         {
           "w": "Bismillah",
-          "emoji": "\ud83c\udf7d\ufe0f",
+          "emoji": "🍽️",
           "s": "We say [Bismillah] before we [eat]!",
           "gag": "bismillah",
           "bg": "home",
@@ -263,7 +263,7 @@
         },
         {
           "w": "Salam",
-          "emoji": "\ud83d\udc4b",
+          "emoji": "👋",
           "s": "[Salam]! Peace be upon [you]!",
           "gag": "salam",
           "bg": "meadow",
@@ -272,7 +272,7 @@
         },
         {
           "w": "Alhamdulillah",
-          "emoji": "\ud83e\udd32",
+          "emoji": "🤲",
           "s": "[Alhamdulillah]! Thank you Allah for my [food]!",
           "gag": "thanks",
           "bg": "home",
@@ -281,7 +281,7 @@
         },
         {
           "w": "Masjid",
-          "emoji": "\ud83d\udd4c",
+          "emoji": "🕌",
           "s": "We [pray] together at the [masjid]!",
           "gag": "masjid",
           "bg": "masjid",
@@ -290,7 +290,7 @@
         },
         {
           "w": "Quran",
-          "emoji": "\ud83d\udcd6",
+          "emoji": "📖",
           "s": "The [Quran] is our special [book]!",
           "gag": "glow",
           "bg": "night",
@@ -299,7 +299,7 @@
         },
         {
           "w": "Dua",
-          "emoji": "\ud83e\udd32",
+          "emoji": "🤲",
           "s": "I raise my [hands] and make [dua]!",
           "gag": "dua",
           "bg": "night",
@@ -308,7 +308,7 @@
         },
         {
           "w": "Wudu",
-          "emoji": "\ud83d\udca7",
+          "emoji": "💧",
           "s": "Splash, splash! [Wudu] makes me [clean]!",
           "gag": "wudu",
           "bg": "home",
@@ -317,7 +317,7 @@
         },
         {
           "w": "Salah",
-          "emoji": "\ud83e\uddce",
+          "emoji": "🧎",
           "s": "We pray [salah] [five] times a day!",
           "gag": "salah",
           "bg": "masjid",
@@ -326,7 +326,7 @@
         },
         {
           "w": "Ramadan",
-          "emoji": "\ud83c\udf19",
+          "emoji": "🌙",
           "s": "In [Ramadan] we fast and [share]!",
           "gag": "ramadan",
           "bg": "night",
@@ -335,7 +335,7 @@
         },
         {
           "w": "Eid",
-          "emoji": "\ud83c\udf89",
+          "emoji": "🎉",
           "s": "[Eid] Mubarak! Hugs and [sweets] for everyone!",
           "gag": "eid",
           "bg": "masjid",
@@ -344,7 +344,7 @@
         },
         {
           "w": "Sadaqah",
-          "emoji": "\ud83c\udf81",
+          "emoji": "🎁",
           "s": "Sharing my [toys] is [sadaqah]!",
           "gag": "share",
           "bg": "meadow",
@@ -353,7 +353,7 @@
         },
         {
           "w": "Jannah",
-          "emoji": "\ud83c\udf08",
+          "emoji": "🌈",
           "s": "[Jannah] is a beautiful [garden]!",
           "gag": "garden",
           "bg": "garden",
@@ -362,7 +362,7 @@
         },
         {
           "w": "InshaAllah",
-          "emoji": "\ud83c\udf24\ufe0f",
+          "emoji": "🌤️",
           "s": "We will go to the [park] tomorrow, [InshaAllah]!",
           "gag": "inshallah",
           "bg": "meadow",
@@ -371,7 +371,7 @@
         },
         {
           "w": "MashaAllah",
-          "emoji": "\ud83c\udf38",
+          "emoji": "🌸",
           "s": "[MashaAllah]! What a beautiful [flower]!",
           "gag": "mashallah",
           "bg": "garden",
@@ -380,7 +380,7 @@
         },
         {
           "w": "Ameen",
-          "emoji": "\ud83e\udd32",
+          "emoji": "🤲",
           "s": "After dua we all say [Ameen]!",
           "gag": "dua",
           "bg": "night",
@@ -392,54 +392,54 @@
     {
       "id": "fruits",
       "title": "Fruits",
-      "emoji": "\ud83c\udf53",
+      "emoji": "🍓",
       "color": "#ff9f1c",
       "words": [
         {
           "w": "mango",
-          "emoji": "\ud83e\udd6d",
+          "emoji": "🥭",
           "s": "The [mango] is the [king] of [snacks]!",
           "gag": "hat",
           "bg": "picnic"
         },
         {
           "w": "grapes",
-          "emoji": "\ud83c\udf47",
+          "emoji": "🍇",
           "s": "The [grapes] went [boing] off my [spoon]!",
           "gag": "juggle",
           "bg": "picnic"
         },
         {
           "w": "strawberry",
-          "emoji": "\ud83c\udf53",
+          "emoji": "🍓",
           "s": "The [strawberry] wears a [tiny] green [hat]!",
           "gag": "hat",
           "bg": "picnic"
         },
         {
           "w": "watermelon",
-          "emoji": "\ud83c\udf49",
+          "emoji": "🍉",
           "s": "I [rode] the [watermelon] down the [hill]!",
           "gag": "ride",
           "bg": "meadow"
         },
         {
           "w": "pineapple",
-          "emoji": "\ud83c\udf4d",
+          "emoji": "🍍",
           "s": "The [pineapple] blasted off like a [rocket]!",
           "gag": "launch",
           "bg": "picnic"
         },
         {
           "w": "cherry",
-          "emoji": "\ud83c\udf52",
+          "emoji": "🍒",
           "s": "The [cherry] went [plop] into my [milk]!",
           "gag": "splash",
           "bg": "home"
         },
         {
           "w": "lemon",
-          "emoji": "\ud83c\udf4b",
+          "emoji": "🍋",
           "s": "Yow! The [lemon] is [super] [sour]!",
           "gag": "face",
           "mood": "yucky",
@@ -447,35 +447,35 @@
         },
         {
           "w": "peach",
-          "emoji": "\ud83c\udf51",
+          "emoji": "🍑",
           "s": "A [peach] went [plop] on my [head]!",
           "gag": "hat",
           "bg": "meadow"
         },
         {
           "w": "pear",
-          "emoji": "\ud83c\udf50",
+          "emoji": "🍐",
           "s": "The [pear] has a [funny] wobbly [belly]!",
           "gag": "dance",
           "bg": "picnic"
         },
         {
           "w": "kiwi",
-          "emoji": "\ud83e\udd5d",
+          "emoji": "🥝",
           "s": "The [kiwi] did a [fuzzy] wiggle [dance]!",
           "gag": "dance",
           "bg": "picnic"
         },
         {
           "w": "coconut",
-          "emoji": "\ud83e\udd65",
+          "emoji": "🥥",
           "s": "Bonk! The [coconut] squashed my [sandcastle]!",
           "gag": "stack",
           "bg": "sea"
         },
         {
           "w": "melon",
-          "emoji": "\ud83c\udf48",
+          "emoji": "🍈",
           "s": "The [melon] is [bigger] than my [head]!",
           "gag": "giant",
           "bg": "picnic"
@@ -485,89 +485,89 @@
     {
       "id": "animals",
       "title": "Animals",
-      "emoji": "\ud83d\udc35",
+      "emoji": "🐵",
       "color": "#74b816",
       "words": [
         {
           "w": "cat",
-          "emoji": "\ud83d\udc31",
+          "emoji": "🐱",
           "s": "The [cat] is [napping] in my [shoe]!",
           "gag": "peekaboo",
           "bg": "home"
         },
         {
           "w": "cow",
-          "emoji": "\ud83d\udc2e",
+          "emoji": "🐮",
           "s": "The [cow] says [moo] and [wiggles]!",
           "gag": "dance",
           "bg": "farm"
         },
         {
           "w": "pig",
-          "emoji": "\ud83d\udc37",
+          "emoji": "🐷",
           "s": "The [pig] did a big muddy [splash]!",
           "gag": "splash",
           "bg": "farm"
         },
         {
           "w": "duck",
-          "emoji": "\ud83e\udd86",
+          "emoji": "🦆",
           "s": "The [duck] is [following] me [everywhere]!",
           "gag": "chase",
           "bg": "meadow"
         },
         {
           "w": "frog",
-          "emoji": "\ud83d\udc38",
+          "emoji": "🐸",
           "s": "The [frog] [jumped] into my [soup]!",
           "gag": "splash",
           "bg": "meadow"
         },
         {
           "w": "monkey",
-          "emoji": "\ud83d\udc35",
+          "emoji": "🐵",
           "s": "The [monkey] [stole] my [banana]!",
           "gag": "chase",
           "bg": "jungle"
         },
         {
           "w": "elephant",
-          "emoji": "\ud83d\udc18",
+          "emoji": "🐘",
           "s": "The [elephant] [sneezed] away my [hat]!",
           "gag": "sneeze",
           "bg": "jungle"
         },
         {
           "w": "tiger",
-          "emoji": "\ud83d\udc2f",
+          "emoji": "🐯",
           "s": "The [tiger] jumped [out] and said [boo]!",
           "gag": "peekaboo",
           "bg": "jungle"
         },
         {
           "w": "bear",
-          "emoji": "\ud83d\udc3b",
+          "emoji": "🐻",
           "s": "The [bear] gives the [squishiest] [hugs]!",
           "gag": "giant",
           "bg": "jungle"
         },
         {
           "w": "rabbit",
-          "emoji": "\ud83d\udc30",
+          "emoji": "🐰",
           "s": "The [rabbit] is [hopping] on my [head]!",
           "gag": "hat",
           "bg": "meadow"
         },
         {
           "w": "giraffe",
-          "emoji": "\ud83e\udd92",
+          "emoji": "🦒",
           "s": "The [giraffe] [ate] the [clouds] for lunch!",
           "gag": "munch",
           "bg": "meadow"
         },
         {
           "w": "penguin",
-          "emoji": "\ud83d\udc27",
+          "emoji": "🐧",
           "s": "The [penguin] is [sliding] on his [belly]!",
           "gag": "slip",
           "bg": "snow"
@@ -577,12 +577,12 @@
     {
       "id": "colors",
       "title": "Colors",
-      "emoji": "\ud83c\udfa8",
+      "emoji": "🎨",
       "color": "#8a63ff",
       "words": [
         {
           "w": "red",
-          "emoji": "\ud83d\udd34",
+          "emoji": "🔴",
           "s": "Uh oh! [Red] paint on my [nose]!",
           "gag": "paint",
           "color": "#ff4757",
@@ -590,7 +590,7 @@
         },
         {
           "w": "blue",
-          "emoji": "\ud83d\udd35",
+          "emoji": "🔵",
           "s": "Splat! [Blue] paint [everywhere]!",
           "gag": "paint",
           "color": "#339af0",
@@ -598,7 +598,7 @@
         },
         {
           "w": "green",
-          "emoji": "\ud83d\udfe2",
+          "emoji": "🟢",
           "s": "[Green] slime on my [feet]! [Ew]!",
           "gag": "paint",
           "color": "#51cf66",
@@ -606,7 +606,7 @@
         },
         {
           "w": "yellow",
-          "emoji": "\ud83d\udfe1",
+          "emoji": "🟡",
           "s": "[Yellow] like a [sunny] rubber [duck]!",
           "gag": "paint",
           "color": "#ffd43b",
@@ -614,7 +614,7 @@
         },
         {
           "w": "pink",
-          "emoji": "\ud83c\udf80",
+          "emoji": "🎀",
           "s": "[Pink] paint on my [puppy]? [Silly]!",
           "gag": "paint",
           "color": "#f783ac",
@@ -622,7 +622,7 @@
         },
         {
           "w": "purple",
-          "emoji": "\ud83d\udfe3",
+          "emoji": "🟣",
           "s": "The [purple] paint [escaped] its [jar]!",
           "gag": "paint",
           "color": "#9775fa",
@@ -630,7 +630,7 @@
         },
         {
           "w": "black",
-          "emoji": "\u26ab",
+          "emoji": "⚫",
           "s": "[Black] like a [sneaky] midnight [cat]!",
           "gag": "paint",
           "color": "#343a40",
@@ -638,7 +638,7 @@
         },
         {
           "w": "white",
-          "emoji": "\u26aa",
+          "emoji": "⚪",
           "s": "[White] like a [fluffy] snow [cloud]!",
           "gag": "paint",
           "color": "#ffffff",
@@ -646,7 +646,7 @@
         },
         {
           "w": "brown",
-          "emoji": "\ud83d\udfe4",
+          "emoji": "🟤",
           "s": "[Brown] like a [muddy] little [bear]!",
           "gag": "paint",
           "color": "#a9746e",
@@ -654,7 +654,7 @@
         },
         {
           "w": "rainbow",
-          "emoji": "\ud83c\udf08",
+          "emoji": "🌈",
           "s": "The [rainbow] is [dancing] over my [house]!",
           "gag": "dance",
           "bg": "garden"
@@ -664,75 +664,75 @@
     {
       "id": "go",
       "title": "Things That Go",
-      "emoji": "\ud83d\ude97",
+      "emoji": "🚗",
       "color": "#339af0",
       "words": [
         {
           "w": "car",
-          "emoji": "\ud83d\ude97",
+          "emoji": "🚗",
           "s": "My [car] goes [vroom] and [beep]!",
           "gag": "vroom",
           "bg": "road"
         },
         {
           "w": "bus",
-          "emoji": "\ud83d\ude8c",
+          "emoji": "🚌",
           "s": "The [bus] is [full] of singing [ducks]!",
           "gag": "ride",
           "bg": "road"
         },
         {
           "w": "truck",
-          "emoji": "\ud83d\ude9a",
+          "emoji": "🚚",
           "s": "The [truck] is [carrying] a giant [cupcake]!",
           "gag": "vroom",
           "bg": "road"
         },
         {
           "w": "plane",
-          "emoji": "\u2708\ufe0f",
+          "emoji": "✈️",
           "s": "The [plane] [tickled] the [clouds]!",
           "gag": "launch",
           "bg": "sky"
         },
         {
           "w": "boat",
-          "emoji": "\u26f5",
+          "emoji": "⛵",
           "s": "The [boat] [splashed] my [sandwich]!",
           "gag": "splash",
           "bg": "sea"
         },
         {
           "w": "bike",
-          "emoji": "\ud83d\udeb2",
+          "emoji": "🚲",
           "s": "I [rode] my [bike] up a [rainbow]!",
           "gag": "ride",
           "bg": "meadow"
         },
         {
           "w": "tractor",
-          "emoji": "\ud83d\ude9c",
+          "emoji": "🚜",
           "s": "The [tractor] goes [chug] chug [chug]!",
           "gag": "vroom",
           "bg": "farm"
         },
         {
           "w": "helicopter",
-          "emoji": "\ud83d\ude81",
+          "emoji": "🚁",
           "s": "The [helicopter] [blew] off my [hat]!",
           "gag": "vroom",
           "bg": "sky"
         },
         {
           "w": "scooter",
-          "emoji": "\ud83d\udef5",
+          "emoji": "🛵",
           "s": "The [scooter] zoomed [past] a [snail]!",
           "gag": "vroom",
           "bg": "road"
         },
         {
           "w": "ambulance",
-          "emoji": "\ud83d\ude91",
+          "emoji": "🚑",
           "s": "The [ambulance] goes [wee] woo [wee]!",
           "gag": "vroom",
           "bg": "road"
@@ -742,12 +742,12 @@
     {
       "id": "feelings",
       "title": "Emoji Faces",
-      "emoji": "\ud83d\ude0a",
+      "emoji": "😊",
       "color": "#ff77b9",
       "words": [
         {
           "w": "happy",
-          "emoji": "\ud83d\ude0a",
+          "emoji": "😊",
           "s": "I feel [happy] when [cake] is [near]!",
           "gag": "face",
           "mood": "happy",
@@ -755,7 +755,7 @@
         },
         {
           "w": "sad",
-          "emoji": "\ud83d\ude22",
+          "emoji": "😢",
           "s": "Feeling [sad]? A [hug] makes it [better]!",
           "gag": "face",
           "mood": "sad",
@@ -763,7 +763,7 @@
         },
         {
           "w": "silly",
-          "emoji": "\ud83e\udd2a",
+          "emoji": "🤪",
           "s": "[Silly] faces make my [tummy] [giggle]!",
           "gag": "face",
           "mood": "silly",
@@ -771,7 +771,7 @@
         },
         {
           "w": "sleepy",
-          "emoji": "\ud83d\ude34",
+          "emoji": "😴",
           "s": "So [sleepy]... my [bed] is [calling]!",
           "gag": "face",
           "mood": "sleepy",
@@ -779,7 +779,7 @@
         },
         {
           "w": "angry",
-          "emoji": "\ud83d\ude20",
+          "emoji": "😠",
           "s": "When I'm [angry] I [stomp] like a [dino]!",
           "gag": "face",
           "mood": "angry",
@@ -787,7 +787,7 @@
         },
         {
           "w": "scared",
-          "emoji": "\ud83d\ude28",
+          "emoji": "😨",
           "s": "[Scared] of the [dark]? Hold my [hand]!",
           "gag": "face",
           "mood": "scared",
@@ -795,7 +795,7 @@
         },
         {
           "w": "love",
-          "emoji": "\u2764\ufe0f",
+          "emoji": "❤️",
           "s": "[Love] is a [warm] squishy [hug]!",
           "gag": "face",
           "mood": "love",
@@ -803,7 +803,7 @@
         },
         {
           "w": "cool",
-          "emoji": "\ud83d\ude0e",
+          "emoji": "😎",
           "s": "[Cool]! Big [sunglasses] and a slow [walk]!",
           "gag": "face",
           "mood": "cool",
@@ -811,7 +811,7 @@
         },
         {
           "w": "yucky",
-          "emoji": "\ud83e\udd22",
+          "emoji": "🤢",
           "s": "[Yucky]! Who put [broccoli] in my [shoe]?",
           "gag": "face",
           "mood": "yucky",
@@ -819,7 +819,7 @@
         },
         {
           "w": "wow",
-          "emoji": "\ud83e\udd29",
+          "emoji": "🤩",
           "s": "[Wow]! Did you [see] that [sparkle]?",
           "gag": "face",
           "mood": "wow",
@@ -827,7 +827,7 @@
         },
         {
           "w": "hungry",
-          "emoji": "\ud83d\ude0b",
+          "emoji": "😋",
           "s": "So [hungry] I could [eat] a [whale]!",
           "gag": "face",
           "mood": "hungry",
@@ -835,7 +835,7 @@
         },
         {
           "w": "shy",
-          "emoji": "\ud83d\ude48",
+          "emoji": "🙈",
           "s": "Feeling [shy]? [Peek] out [slowly]!",
           "gag": "face",
           "mood": "shy",
@@ -846,75 +846,75 @@
     {
       "id": "toys",
       "title": "Toys & Games",
-      "emoji": "\ud83e\uddf8",
+      "emoji": "🧸",
       "color": "#fd7e14",
       "words": [
         {
           "w": "ball",
-          "emoji": "\u26bd",
+          "emoji": "⚽",
           "s": "The [ball] [bounced] over the [moon]!",
           "gag": "chase",
           "bg": "meadow"
         },
         {
           "w": "blocks",
-          "emoji": "\ud83e\uddf1",
+          "emoji": "🧱",
           "s": "My [blocks] made a [wobbly] tall [tower]!",
           "gag": "stack",
           "bg": "home"
         },
         {
           "w": "robot",
-          "emoji": "\ud83e\udd16",
+          "emoji": "🤖",
           "s": "The [robot] [dances] like a [toaster]!",
           "gag": "dance",
           "bg": "stage"
         },
         {
           "w": "puzzle",
-          "emoji": "\ud83e\udde9",
+          "emoji": "🧩",
           "s": "The [puzzle] [lost] its last [piece]!",
           "gag": "peekaboo",
           "bg": "home"
         },
         {
           "w": "drum",
-          "emoji": "\ud83e\udd41",
+          "emoji": "🥁",
           "s": "The [drum] goes [boom] boom [boom]!",
           "gag": "music",
           "bg": "stage"
         },
         {
           "w": "teddy",
-          "emoji": "\ud83e\uddf8",
+          "emoji": "🧸",
           "s": "My [teddy] is the [squishiest] [dancer]!",
           "gag": "dance",
           "bg": "night"
         },
         {
           "w": "balloon",
-          "emoji": "\ud83c\udf88",
+          "emoji": "🎈",
           "s": "The [balloon] [floated] me to the [clouds]!",
           "gag": "balloon",
           "bg": "sky"
         },
         {
           "w": "slide",
-          "emoji": "\ud83d\udedd",
+          "emoji": "🛝",
           "s": "Whee! This [slide] is [super] [fast]!",
           "gag": "ride",
           "bg": "meadow"
         },
         {
           "w": "swing",
-          "emoji": "\ud83c\udfa0",
+          "emoji": "🎠",
           "s": "The [swing] [flung] me past the [moon]!",
           "gag": "launch",
           "bg": "night"
         },
         {
           "w": "bubbles",
-          "emoji": "\ud83e\udee7",
+          "emoji": "🫧",
           "s": "The [bubbles] [popped] on my [nose]!",
           "gag": "rain",
           "bg": "meadow"
@@ -924,26 +924,26 @@
     {
       "id": "pop",
       "title": "Superstars",
-      "emoji": "\u2b50",
+      "emoji": "⭐",
       "color": "#f03e3e",
       "words": [
         {
           "w": "Mario",
-          "emoji": "\ud83c\udf44",
+          "emoji": "🍄",
           "s": "[Mario]'s [mushroom] grew [super] big!",
           "gag": "giant",
           "bg": "meadow"
         },
         {
           "w": "Pikachu",
-          "emoji": "\u26a1",
+          "emoji": "⚡",
           "s": "Pika! [Pikachu] [charged] my [toast]!",
           "gag": "dance",
           "bg": "home"
         },
         {
           "w": "Elsa",
-          "emoji": "\u2744\ufe0f",
+          "emoji": "❄️",
           "s": "[Elsa] turned [everything] [icy] blue!",
           "gag": "paint",
           "color": "#7dd3fc",
@@ -951,63 +951,63 @@
         },
         {
           "w": "Spidey",
-          "emoji": "\ud83d\udd77\ufe0f",
+          "emoji": "🕷️",
           "s": "[Spidey] [swung] into my [sandwich]!",
           "gag": "hero",
           "bg": "sky"
         },
         {
           "w": "Batman",
-          "emoji": "\ud83e\udd87",
+          "emoji": "🦇",
           "s": "[Batman] is [scared] of [spiders]!",
           "gag": "peekaboo",
           "bg": "night"
         },
         {
           "w": "Bluey",
-          "emoji": "\ud83d\udc36",
+          "emoji": "🐶",
           "s": "[Bluey] is a [bouncy] blue [puppy]!",
           "gag": "dance",
           "bg": "home"
         },
         {
           "w": "Minion",
-          "emoji": "\ud83c\udf4c",
+          "emoji": "🍌",
           "s": "The [Minion] ate [all] the [bananas]!",
           "gag": "munch",
           "bg": "home"
         },
         {
           "w": "Sonic",
-          "emoji": "\ud83e\udd94",
+          "emoji": "🦔",
           "s": "[Sonic] [zoomed] through my [lunch]!",
           "gag": "vroom",
           "bg": "meadow"
         },
         {
           "w": "Hulk",
-          "emoji": "\ud83d\udcaa",
+          "emoji": "💪",
           "s": "[Hulk] grew [super] [big] and strong!",
           "gag": "giant",
           "bg": "stage"
         },
         {
           "w": "Simba",
-          "emoji": "\ud83e\udd81",
+          "emoji": "🦁",
           "s": "[Simba] [chased] his own [tail]!",
           "gag": "chase",
           "bg": "jungle"
         },
         {
-          "w": "Peppa",
-          "emoji": "\ud83d\udc37",
-          "s": "[Peppa] [jumped] in a [muddy] puddle!",
-          "gag": "splash",
+          "w": "Rapunzel",
+          "emoji": "👸",
+          "s": "[Rapunzel] [brushed] her [long] hair!",
+          "gag": "princess",
           "bg": "meadow"
         },
         {
           "w": "Elmo",
-          "emoji": "\u2764\ufe0f",
+          "emoji": "❤️",
           "s": "[Elmo] [loves] tickly [giggles]!",
           "gag": "dance",
           "bg": "party"
@@ -1017,12 +1017,12 @@
     {
       "id": "family",
       "title": "My Family",
-      "emoji": "\ud83d\udc9b",
+      "emoji": "💛",
       "color": "#fab005",
       "words": [
         {
           "w": "Ezdan",
-          "emoji": "\ud83d\udc51",
+          "emoji": "👑",
           "s": "[Ezdan] is the [boss] of this [house]!",
           "gag": "boss",
           "bg": "home",
@@ -1032,7 +1032,7 @@
         },
         {
           "w": "Zohaan",
-          "emoji": "\ud83d\udc30",
+          "emoji": "🐰",
           "s": "[Zohaan] [bounced] off every [wall]!",
           "gag": "wildcard",
           "bg": "home",
@@ -1042,7 +1042,7 @@
         },
         {
           "w": "Ahad",
-          "emoji": "\ud83e\udd35",
+          "emoji": "🤵",
           "s": "[Ahad] [walks] like a fancy [nawab]!",
           "gag": "nawab",
           "bg": "stage",
@@ -1052,7 +1052,7 @@
         },
         {
           "w": "Ayat",
-          "emoji": "\ud83c\udfad",
+          "emoji": "🎭",
           "s": "[Ayat] needs a [spotlight] for her [dramas]!",
           "gag": "diva",
           "bg": "stage",
@@ -1062,7 +1062,7 @@
         },
         {
           "w": "Ayzal",
-          "emoji": "\ud83c\udf38",
+          "emoji": "🌸",
           "s": "[Ayzal] is a [sparkly] little [princess]!",
           "gag": "princess",
           "bg": "garden",

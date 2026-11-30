@@ -23,7 +23,7 @@ const COSTUMES = {
   ezdan: ['mario', 'hulk', 'sonic'],
   zohaan: ['pikachu', 'batman'],
   ahad: ['spidey', 'simba'],
-  ayat: ['elsa', 'peppa'],
+  ayat: ['elsa', 'rapunzel'],
   ayzal: ['bluey', 'minion', 'elmo'],
 };
 

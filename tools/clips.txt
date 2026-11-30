@@ -1072,8 +1072,8 @@ rx_big	big!
 rw_simba	Simba!
 rs_pop_simba	Simba chased his own tail!
 rx_chased	chased!
-rw_peppa	Peppa!
-rs_pop_peppa	Peppa jumped in a muddy puddle!
+rw_rapunzel	Rapunzel!
+rs_pop_rapunzel	Rapunzel brushed her long hair!
 rw_elmo	Elmo!
 rs_pop_elmo	Elmo loves tickly giggles!
 rx_loves	loves!

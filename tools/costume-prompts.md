@@ -14,7 +14,7 @@ Costumes per kid (spread across the Superstars shelf words):
 | Ezdan  | `ezdan-mario-sheet.png` · `ezdan-hulk-sheet.png` · `ezdan-sonic-sheet.png` |
 | Zohaan | `zohaan-pikachu-sheet.png` · `zohaan-batman-sheet.png` |
 | Ahad   | `ahad-spidey-sheet.png` · `ahad-simba-sheet.png` |
-| Ayat   | `ayat-elsa-sheet.png` · `ayat-peppa-sheet.png` |
+| Ayat   | `ayat-elsa-sheet.png` · `ayat-rapunzel-sheet.png` |
 | Ayzal  | `ayzal-bluey-sheet.png` · `ayzal-minion-sheet.png` · `ayzal-elmo-sheet.png` |
 
 Before saving each sheet, check: transparent background · all 9 bodies fully
@@ -255,15 +255,16 @@ Transparent background. Full body visible in every cell, feet never cropped.
 Flat vector style, bold outlines, no shading gradients, no text or labels.
 ```
 
-## Ayat — Peppa
+## Ayat — Rapunzel
 
 ```
 A 3x3 sprite sheet grid of the same flat vector cartoon toddler character,
-wearing a Peppa-Pig-inspired costume: soft pink onesie with a curly tail at
-the back, little pink pig ears on the hood, a red dress print on the front,
-thick clean dark outlines, simple flat colors, cute kids-app style. Use the
-same toddler face as Ayat earlier in this chat. Toddler proportions: big round
-head, small chubby body, short limbs, simple friendly face with dot eyes.
+wearing a Rapunzel-inspired princess costume: a lavender-purple princess dress
+with puffy striped sleeves and a lace-up bodice print, very long golden blonde
+hair flowing down past the waist, a small golden tiara, thick clean dark
+outlines, simple flat colors, cute kids-app style. Use the same toddler face
+as Ayat earlier in this chat. Toddler proportions: big round head, small
+chubby body, short limbs, simple friendly face with dot eyes.
 
 Exactly 9 cells in a regular 3x3 grid, equal sizes, generous empty space around
 the character in every cell, nothing touching or overlapping between cells.
