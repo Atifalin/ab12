@@ -238,11 +238,12 @@ export function favorCostume(def, key) {
   }
 }
 
+const SHEET_V = '?v=2'; // bump to bust stale caches (phones cached 1x1 placeholders)
 export function loadSprites(def) {
   const keys = ['base'].concat(COSTUMES[def.id] || []);
-  const urls = keys.map((c) => c === 'base'
+  const urls = keys.map((c) => (c === 'base'
     ? `reader/sprites/${def.id}-sheet.png`
-    : `reader/sprites/${def.id}-${c}-sheet.png`);
+    : `reader/sprites/${def.id}-${c}-sheet.png`) + SHEET_V);
   return Promise.all(urls.map(loadSheet)).then((sheets) => {
     const loaded = {};
     keys.forEach((key, i) => { if (sheets[i]) loaded[key] = sheets[i]; });
