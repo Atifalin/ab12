@@ -88,10 +88,12 @@ function loadSheet(url) {
   if (sheetCache.has(url)) return sheetCache.get(url);
   const promise = new Promise((resolve) => {
     const probe = new Image();
+    const timeout = setTimeout(() => { probe.src = ''; resolve(null); }, 8000);
+    const finish = (v) => { clearTimeout(timeout); resolve(v); };
     probe.onload = () => {
       const frames = {};
       const W = probe.naturalWidth, H = probe.naturalHeight;
-      if (W < 100 || H < 100) { resolve(null); return; } // placeholder/corrupt — not a sheet
+      if (W < 100 || H < 100) { finish(null); return; } // placeholder/corrupt — not a sheet
       // blob segmentation: poses are separated by transparent gaps, so each is
       // a connected region. scan at half res for speed + small-gap bridging,
       // merge nearby boxes (floating hands/doodads belong to their pose)
@@ -185,9 +187,9 @@ function loadSheet(url) {
         });
       }
       const cellH = H / 3; // uniform scale reference either way
-      resolve(frames.idle ? { frames, cellW: W / 3, cellH } : null);
+      finish(frames.idle ? { frames, cellW: W / 3, cellH } : null);
     };
-    probe.onerror = () => resolve(null);
+    probe.onerror = () => finish(null);
     probe.src = url;
   });
   sheetCache.set(url, promise);

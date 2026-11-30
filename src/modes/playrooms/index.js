@@ -29,7 +29,9 @@ export default {
     const { loadSprites } = await import('../reader/kids.js');
     const KIDS = DATA.kids;
     mod.playroomsEnter.KIDS = KIDS;
-    await Promise.all([loadMusic(), ...KIDS.map((k) => loadSprites(k))]);
+    await loadMusic();
+    const cap = new Promise((r) => setTimeout(r, 3500));
+    await Promise.race([Promise.all(KIDS.map((k) => loadSprites(k))), cap]);
     P = mod;
     this._session = mod.playroomsEnter(this._el.querySelector('#pr-mode-root'), this._ctx);
   },

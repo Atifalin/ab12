@@ -37,7 +37,8 @@ export default {
     const mod = await import('./game.js');
     if (!this._el) return;
     G = mod;
-    await Promise.all([mod.loadMusic(), mod.loadHeads(), mod.loadSpriteSheets()]);
+    const cap = new Promise((r) => setTimeout(r, 3500));
+    await Promise.race([Promise.all([mod.loadMusic(), mod.loadHeads(), mod.loadSpriteSheets()]), cap]);
     mod.enter(this._el.querySelector('#rd-root'), this._ctx);
   },
 
