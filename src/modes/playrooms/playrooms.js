@@ -154,16 +154,25 @@ export function playroomsEnter(rootEl, ctx) {
         render(dir);
       };
       render(0);
-      // swipe (pointer drag) + arrow taps
+      // swipe: live-cycle while dragging so it feels responsive; arrow taps
+      // must not get swallowed by the card's pointer capture
       let sx = null;
-      card.addEventListener('pointerdown', (e) => { sx = e.clientX; card.setPointerCapture(e.pointerId); });
-      card.addEventListener('pointerup', (e) => {
-        if (sx === null) return;
-        const dx = e.clientX - sx; sx = null;
-        if (dx < -40) cycle(1);
-        else if (dx > 40) cycle(-1);
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.pr-du-arr')) return; // let the arrow click happen
+        e.preventDefault();
+        sx = e.clientX;
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      card.addEventListener('pointercancel', () => { sx = null; });
+      card.addEventListener('pointermove', (e) => {
+        if (sx === null) return;
+        const dx = e.clientX - sx;
+        gsap.set(card, { x: dx * 0.25, rotation: dx * 0.02 }); // drag feedback
+        if (dx < -34) { sx = e.clientX; gsap.set(card, { x: 0, rotation: 0 }); cycle(1); }
+        else if (dx > 34) { sx = e.clientX; gsap.set(card, { x: 0, rotation: 0 }); cycle(-1); }
+      });
+      const endSwipe = () => { sx = null; gsap.to(card, { x: 0, rotation: 0, duration: 0.2 }); };
+      card.addEventListener('pointerup', endSwipe);
+      card.addEventListener('pointercancel', endSwipe);
       card.querySelector('.pr-du-arr.l').addEventListener('click', (e) => { e.stopPropagation(); cycle(-1); });
       card.querySelector('.pr-du-arr.r').addEventListener('click', (e) => { e.stopPropagation(); cycle(1); });
     });
